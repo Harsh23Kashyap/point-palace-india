@@ -4,13 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Gift, ShoppingBag, Car, Utensils, Star, Clock, Percent, Zap } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Gift, ShoppingBag, Car, Utensils, Star, Clock, Percent, Zap, FileText, Info } from "lucide-react";
 
 const voucherData = [
   {
     id: 1,
     brand: "Amazon",
-    type: "Shopping Voucher",
+    type: "Gift Card",
     value: 1000,
     salePrice: 940,
     discount: 6.0,
@@ -20,7 +21,10 @@ const voucherData = [
     category: "shopping",
     featured: true,
     icon: "🛒",
-    description: "Valid for 1 year, works on all products"
+    description: "Valid for 1 year, works on all products",
+    source: "Credit Card Rewards",
+    voucherType: "gift-card",
+    tnc: "Valid for 1 year from purchase. Non-transferable. Can be used for any product on Amazon.in"
   },
   {
     id: 2,
@@ -35,76 +39,111 @@ const voucherData = [
     category: "entertainment",
     featured: true,
     icon: "🎬",
-    description: "Buy 1 Get 1 Free - Valid for 2 weeks"
+    description: "Buy 1 Get 1 Free - Valid for 2 weeks",
+    source: "Bank Offer",
+    voucherType: "percentage-off",
+    tnc: "Valid for 2 weeks. BOGO offer on movie tickets. Maximum discount ₹200 per ticket."
   },
   {
     id: 3,
-    brand: "Flipkart",
-    type: "Gift Card",
+    brand: "CultFit",
+    type: "Membership Voucher",
     value: 2000,
-    salePrice: 1870,
-    discount: 6.5,
-    seller: "Amit S.",
+    salePrice: 1600,
+    discount: 20.0,
+    seller: "Fitness Pro",
     rating: 4.7,
     timeLeft: "5 hours",
-    category: "shopping",
+    category: "fitness",
     featured: false,
-    icon: "🛍️",
-    description: "No expiry, transferable"
+    icon: "💪",
+    description: "3-month Elite membership",
+    source: "Corporate Benefits",
+    voucherType: "service-voucher",
+    tnc: "Valid for 3 months Elite membership. Can be used across all CultFit centers."
   },
   {
     id: 4,
-    brand: "Swiggy",
-    type: "Dineout Voucher",
-    value: 1000,
-    salePrice: 800,
-    discount: 20.0,
-    seller: "Neha R.",
-    rating: 4.6,
+    brand: "Perplexity",
+    type: "Pro Plan",
+    value: 2000,
+    salePrice: 1500,
+    discount: 25.0,
+    seller: "Tech Guru",
+    rating: 4.9,
     timeLeft: "2 hours",
-    category: "food",
-    featured: false,
-    icon: "🍽️",
-    description: "Valid at 500+ restaurants"
+    category: "subscription",
+    featured: true,
+    icon: "🤖",
+    description: "1 year Pro subscription",
+    source: "Startup Credits",
+    voucherType: "subscription",
+    tnc: "Valid for 1 year Perplexity Pro. Includes unlimited Pro searches and Claude-3 access."
   },
   {
     id: 5,
-    brand: "Uber",
-    type: "Ride Voucher",
-    value: 500,
-    salePrice: 450,
-    discount: 10.0,
-    seller: "Karan T.",
-    rating: 4.8,
-    timeLeft: "6 hours",
-    category: "transport",
+    brand: "Lakme Salon",
+    type: "Service Voucher",
+    value: 1500,
+    salePrice: 1200,
+    discount: 20.0,
+    seller: "Beauty Expert",
+    rating: 4.6,
+    timeLeft: "1 day",
+    category: "beauty",
     featured: false,
-    icon: "🚗",
-    description: "Valid for 30 days"
+    icon: "💄",
+    description: "Hair & beauty services",
+    source: "Gift Received",
+    voucherType: "service-voucher",
+    tnc: "Valid for 6 months. Can be used for hair cut, color, and beauty treatments."
   },
   {
     id: 6,
-    brand: "Myntra",
-    type: "Fashion Voucher",
-    value: 1500,
-    salePrice: 1350,
-    discount: 10.0,
-    seller: "Ananya P.",
-    rating: 4.5,
-    timeLeft: "1 day",
-    category: "shopping",
-    featured: false,
-    icon: "👗",
-    description: "Valid on fashion & lifestyle"
+    brand: "Taj Hotels",
+    type: "Dining Voucher",
+    value: 5000,
+    salePrice: 4250,
+    discount: 15.0,
+    seller: "Hospitality Pro",
+    rating: 4.8,
+    timeLeft: "6 hours",
+    category: "dining",
+    featured: true,
+    icon: "🏨",
+    description: "Fine dining experience",
+    source: "Corporate Gift",
+    voucherType: "service-voucher",
+    tnc: "Valid at all Taj hotel restaurants. Advance booking required. Valid for 1 year."
   },
+  {
+    id: 7,
+    brand: "Miscellaneous",
+    type: "Custom Item",
+    value: 800,
+    salePrice: 600,
+    discount: 25.0,
+    seller: "Various Seller",
+    rating: 4.3,
+    timeLeft: "3 days",
+    category: "miscellaneous",
+    featured: false,
+    icon: "📦",
+    description: "Limited edition collectible",
+    source: "Personal Collection",
+    voucherType: "physical-item",
+    tnc: "Physical item. Shipping charges apply. No returns."
+  }
 ];
 
 const VoucherSection = () => {
   const [filterCategory, setFilterCategory] = useState("all");
+  const [filterType, setFilterType] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
 
   const filteredData = voucherData
     .filter(item => filterCategory === "all" || item.category === filterCategory)
+    .filter(item => filterType === "all" || item.voucherType === filterType)
     .sort((a, b) => {
       if (sortBy === "featured") return b.featured ? 1 : -1;
       if (sortBy === "discount") return b.discount - a.discount;
@@ -115,10 +154,24 @@ const VoucherSection = () => {
   const getCategoryIcon = (category: string) => {
     switch (category) {
       case "shopping": return <ShoppingBag className="h-4 w-4" />;
-      case "food": return <Utensils className="h-4 w-4" />;
-      case "transport": return <Car className="h-4 w-4" />;
+      case "dining": return <Utensils className="h-4 w-4" />;
+      case "fitness": return <Zap className="h-4 w-4" />;
+      case "beauty": return <Star className="h-4 w-4" />;
       case "entertainment": return <Zap className="h-4 w-4" />;
+      case "subscription": return <FileText className="h-4 w-4" />;
+      case "miscellaneous": return <Gift className="h-4 w-4" />;
       default: return <Gift className="h-4 w-4" />;
+    }
+  };
+
+  const getVoucherTypeBadge = (type: string) => {
+    switch (type) {
+      case "gift-card": return <Badge className="bg-green-100 text-green-800">Gift Card</Badge>;
+      case "percentage-off": return <Badge className="bg-orange-100 text-orange-800">% Off</Badge>;
+      case "service-voucher": return <Badge className="bg-blue-100 text-blue-800">Service</Badge>;
+      case "subscription": return <Badge className="bg-purple-100 text-purple-800">Subscription</Badge>;
+      case "physical-item": return <Badge className="bg-gray-100 text-gray-800">Physical</Badge>;
+      default: return <Badge variant="outline">Other</Badge>;
     }
   };
 
@@ -151,9 +204,29 @@ const VoucherSection = () => {
             <SelectContent>
               <SelectItem value="all">All Categories</SelectItem>
               <SelectItem value="shopping">Shopping</SelectItem>
-              <SelectItem value="food">Food & Dining</SelectItem>
-              <SelectItem value="transport">Transport</SelectItem>
+              <SelectItem value="dining">Dining</SelectItem>
+              <SelectItem value="fitness">Fitness</SelectItem>
+              <SelectItem value="beauty">Beauty</SelectItem>
               <SelectItem value="entertainment">Entertainment</SelectItem>
+              <SelectItem value="subscription">Subscriptions</SelectItem>
+              <SelectItem value="miscellaneous">Miscellaneous</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">Type:</span>
+          <Select value={filterType} onValueChange={setFilterType}>
+            <SelectTrigger className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Types</SelectItem>
+              <SelectItem value="gift-card">Gift Cards</SelectItem>
+              <SelectItem value="percentage-off">% Off Deals</SelectItem>
+              <SelectItem value="service-voucher">Service Vouchers</SelectItem>
+              <SelectItem value="subscription">Subscriptions</SelectItem>
+              <SelectItem value="physical-item">Physical Items</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -172,28 +245,6 @@ const VoucherSection = () => {
           </Select>
         </div>
       </div>
-
-      {/* Special BOGO Section */}
-      <Card className="bg-gradient-to-r from-red-500 to-pink-500 text-white">
-        <CardContent className="py-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="text-6xl">🎬</div>
-              <div>
-                <h3 className="text-2xl font-bold">BOGO Movie Tickets!</h3>
-                <p className="opacity-90">BookMyShow - Buy 1 Get 1 Free every week</p>
-                <p className="text-sm opacity-80">Limited quantity available</p>
-              </div>
-            </div>
-            <div className="text-center">
-              <p className="text-3xl font-bold">50% OFF</p>
-              <Button variant="secondary" className="mt-2 bg-white text-red-600 hover:bg-gray-100">
-                Grab Now!
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
 
       {/* Voucher Listings */}
       <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -232,14 +283,16 @@ const VoucherSection = () => {
                   </div>
                 </div>
                 
-                <div className="bg-gray-50 p-3 rounded-lg">
-                  <p className="text-xs text-gray-600">{item.description}</p>
+                <div className="flex gap-2">
+                  {getVoucherTypeBadge(item.voucherType)}
+                  <Badge variant="secondary" className="text-xs">
+                    <Info className="h-3 w-3 mr-1" />
+                    {item.source}
+                  </Badge>
                 </div>
                 
-                <div className="text-center py-2 bg-green-50 rounded-lg border">
-                  <p className="text-sm font-medium text-green-700">
-                    💰 You Save: ₹{item.value - item.salePrice}
-                  </p>
+                <div className="bg-gray-50 p-3 rounded-lg">
+                  <p className="text-xs text-gray-600">{item.description}</p>
                 </div>
                 
                 <div className="flex items-center justify-between text-sm">
@@ -253,13 +306,40 @@ const VoucherSection = () => {
                   </div>
                 </div>
                 
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-gray-600">
-                    by <span className="font-medium">{item.seller}</span>
-                  </p>
+                <div className="flex items-center justify-between gap-2">
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        <FileText className="h-3 w-3 mr-1" />
+                        View T&C
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>{item.brand} - Terms & Conditions</DialogTitle>
+                      </DialogHeader>
+                      <div className="space-y-3">
+                        <p className="text-sm text-gray-700">{item.tnc}</p>
+                        <div className="bg-yellow-50 p-3 rounded-lg">
+                          <p className="text-xs text-yellow-800">
+                            <strong>Source:</strong> {item.source}
+                          </p>
+                          <p className="text-xs text-yellow-800">
+                            <strong>Type:</strong> {item.voucherType.replace('-', ' ')}
+                          </p>
+                        </div>
+                      </div>
+                    </DialogContent>
+                  </Dialog>
                   <Button className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700">
                     Buy Now
                   </Button>
+                </div>
+                
+                <div className="text-center">
+                  <p className="text-sm text-gray-600">
+                    by <span className="font-medium">{item.seller}</span>
+                  </p>
                 </div>
               </div>
             </CardContent>

@@ -1,80 +1,75 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, TrendingUp, Clock, Star, ThumbsUp, Share2, Bookmark, Plus } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Lightbulb, TrendingUp, Clock, Star, ThumbsUp, Share2, Bookmark, Plus, CreditCard, Plane, Building, Gift } from "lucide-react";
+
+const hacks = [
+  {
+    id: "1",
+    title: "Get 5X rewards on HDFC Infinia for utility payments",
+    content: "Use HDFC Bill Pay portal instead of direct payment to get 5X reward points on utility bills. Works for electricity, gas, and mobile recharges.",
+    author: "CreditCardNinja",
+    category: "credit-cards",
+    difficulty: "Easy",
+    likes: 234,
+    shares: 45,
+    timeAgo: "2h ago",
+    verified: true,
+    tags: ["HDFC", "Infinia", "Utility", "5X Points", "Bill Pay"]
+  },
+  {
+    id: "2",
+    title: "Vistara Club Miles Transfer Hack - 40% Bonus",
+    content: "Transfer Axis EDGE Miles to Vistara during their quarterly bonus campaigns. You can get up to 40% bonus miles. Next campaign expected in March 2024.",
+    author: "MilesGuru",
+    category: "airlines",
+    difficulty: "Medium",
+    likes: 189,
+    shares: 67,
+    timeAgo: "5h ago",
+    verified: true,
+    tags: ["Vistara", "Axis", "Miles Transfer", "Bonus", "Airlines"]
+  },
+  {
+    id: "3",
+    title: "Marriott Bonvoy Free Night Awards Strategy",
+    content: "Book Marriott hotels using points + cash option during peak season. Often 40% cheaper than cash rates. Combine with credit card free night certificates.",
+    author: "HotelHacker",
+    category: "hotels",
+    difficulty: "Advanced",
+    likes: 156,
+    shares: 89,
+    timeAgo: "1d ago",
+    verified: true,
+    tags: ["Marriott", "Free Night", "Points Cash", "Hotels"]
+  },
+  {
+    id: "4",
+    title: "Amazon Prime Day Credit Card Strategy",
+    content: "Use specific credit cards during Prime Day for maximum benefits: SBI Prime for 10% CB + HDFC Millennia for 5% CB on Amazon Pay. Timing is everything!",
+    author: "DealsExpert",
+    category: "vouchers",
+    difficulty: "Advanced",
+    likes: 312,
+    shares: 123,
+    timeAgo: "2d ago",
+    verified: true,
+    tags: ["Amazon", "Prime Day", "Credit Card", "Cashback", "Vouchers"]
+  }
+];
 
 const HacksSection = () => {
   const [likedHacks, setLikedHacks] = useState<string[]>([]);
   const [bookmarkedHacks, setBookmarkedHacks] = useState<string[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [difficultyFilter, setDifficultyFilter] = useState("all");
 
-  const hacks = [
-    {
-      id: "1",
-      title: "Get 5X rewards on HDFC Infinia for utility payments",
-      content: "Use HDFC Bill Pay portal instead of direct payment to get 5X reward points on utility bills. Works for electricity, gas, and mobile recharges.",
-      author: "CreditCardNinja",
-      category: "Credit Cards",
-      difficulty: "Easy",
-      likes: 234,
-      shares: 45,
-      timeAgo: "2h ago",
-      verified: true,
-      tags: ["HDFC", "Infinia", "Utility", "5X Points"]
-    },
-    {
-      id: "2",
-      title: "Vistara Club Miles Transfer Hack - 40% Bonus",
-      content: "Transfer Axis EDGE Miles to Vistara during their quarterly bonus campaigns. You can get up to 40% bonus miles. Next campaign expected in March 2024.",
-      author: "MilesGuru",
-      category: "Travel",
-      difficulty: "Medium",
-      likes: 189,
-      shares: 67,
-      timeAgo: "5h ago",
-      verified: true,
-      tags: ["Vistara", "Axis", "Miles Transfer", "Bonus"]
-    },
-    {
-      id: "3",
-      title: "Netflix Premium for ₹199/month using gift cards",
-      content: "Buy discounted Netflix gift cards during Amazon/Flipkart sales (usually 10-15% off). Stack with cashback credit cards for additional savings.",
-      author: "StreamingHacker",
-      category: "Subscriptions",
-      difficulty: "Easy",
-      likes: 156,
-      shares: 89,
-      timeAgo: "1d ago",
-      verified: false,
-      tags: ["Netflix", "Gift Cards", "Discount", "Streaming"]
-    },
-    {
-      id: "4",
-      title: "Amazon Prime Day Credit Card Strategy",
-      content: "Use specific credit cards during Prime Day for maximum benefits: SBI Prime for 10% CB + HDFC Millennia for 5% CB on Amazon Pay. Timing is everything!",
-      author: "DealsExpert",
-      category: "Vouchers",
-      difficulty: "Advanced",
-      likes: 312,
-      shares: 123,
-      timeAgo: "2d ago",
-      verified: true,
-      tags: ["Amazon", "Prime Day", "Credit Card", "Cashback"]
-    },
-    {
-      id: "5",
-      title: "Book Cheap Flights Using Points + Cash Combo",
-      content: "Instead of using all miles, combine points with cash payments. Often 20-30% cheaper than full cash bookings. Works best with Air India and Vistara.",
-      author: "TravelOptimizer",
-      category: "Travel",
-      difficulty: "Medium",
-      likes: 298,
-      shares: 156,
-      timeAgo: "3d ago",
-      verified: true,
-      tags: ["Flight Booking", "Points", "Cash", "Savings"]
-    }
-  ];
+  const filteredHacks = hacks
+    .filter(hack => categoryFilter === "all" || hack.category === categoryFilter)
+    .filter(hack => difficultyFilter === "all" || hack.difficulty === difficultyFilter);
 
   const toggleLike = (hackId: string) => {
     setLikedHacks(prev => 
@@ -101,6 +96,16 @@ const HacksSection = () => {
     }
   };
 
+  const getCategoryIcon = (category: string) => {
+    switch (category) {
+      case "credit-cards": return <CreditCard className="h-4 w-4" />;
+      case "airlines": return <Plane className="h-4 w-4" />;
+      case "hotels": return <Building className="h-4 w-4" />;
+      case "vouchers": return <Gift className="h-4 w-4" />;
+      default: return <Lightbulb className="h-4 w-4" />;
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -114,8 +119,42 @@ const HacksSection = () => {
         </Button>
       </div>
 
+      {/* Filters */}
+      <div className="flex flex-wrap gap-4 items-center">
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">Category:</span>
+          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+            <SelectTrigger className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              <SelectItem value="credit-cards">Credit Cards</SelectItem>
+              <SelectItem value="airlines">Airlines</SelectItem>
+              <SelectItem value="hotels">Hotels</SelectItem>
+              <SelectItem value="vouchers">Vouchers</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">Difficulty:</span>
+          <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
+            <SelectTrigger className="w-32">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Levels</SelectItem>
+              <SelectItem value="Easy">Easy</SelectItem>
+              <SelectItem value="Medium">Medium</SelectItem>
+              <SelectItem value="Advanced">Advanced</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
       <div className="grid gap-4">
-        {hacks.map((hack) => (
+        {filteredHacks.map((hack) => (
           <Card key={hack.id} className="bg-white/90 border-0 shadow-sm hover:shadow-md transition-shadow">
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
@@ -124,7 +163,10 @@ const HacksSection = () => {
                     <Badge className={getDifficultyColor(hack.difficulty)}>
                       {hack.difficulty}
                     </Badge>
-                    <Badge variant="secondary">{hack.category}</Badge>
+                    <Badge variant="secondary" className="flex items-center gap-1">
+                      {getCategoryIcon(hack.category)}
+                      {hack.category.replace('-', ' ')}
+                    </Badge>
                     {hack.verified && (
                       <Badge className="bg-blue-100 text-blue-800 text-xs">
                         ✓ Verified
@@ -210,7 +252,7 @@ const HacksSection = () => {
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap gap-2">
-            {["5X Points", "Cashback", "Miles Transfer", "Prime Day", "Netflix Hack", "Flight Deals", "Credit Card Tricks"].map((tag) => (
+            {["5X Points", "Cashback", "Miles Transfer", "Prime Day", "Netflix Hack", "Flight Deals", "Credit Card Tricks", "Hotel Upgrades"].map((tag) => (
               <Badge key={tag} className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer">
                 #{tag}
               </Badge>
