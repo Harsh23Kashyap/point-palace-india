@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Gift, ShoppingBag, Car, Utensils, Star, Clock, Percent, Zap, FileText, Info } from "lucide-react";
+import PostVoucherModal from "./PostVoucherModal";
+import SwipeableVoucherCard from "./SwipeableVoucherCard";
 
 const voucherData = [
   {
@@ -140,6 +142,19 @@ const VoucherSection = () => {
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterType, setFilterType] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
+  const [userVouchers, setUserVouchers] = useState<any[]>([]);
+
+  const handlePostVoucher = (newVoucher: any) => {
+    setUserVouchers(prev => [newVoucher, ...prev]);
+  };
+
+  const handleEditVoucher = (voucher: any) => {
+    console.log("Edit voucher:", voucher);
+  };
+
+  const handleDeleteVoucher = (id: number) => {
+    setUserVouchers(prev => prev.filter(v => v.id !== id));
+  };
 
   const filteredData = voucherData
     .filter(item => filterCategory === "all" || item.category === filterCategory)
@@ -188,9 +203,12 @@ const VoucherSection = () => {
             Get the best deals on gift cards, vouchers and BOGO offers
           </p>
         </div>
-        <Button className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700">
-          Sell Your Vouchers
-        </Button>
+        <div className="flex gap-2">
+          <PostVoucherModal category="vouchers" onPost={handlePostVoucher} />
+          <Button className="bg-gradient-to-r from-green-600 to-teal-600 hover:from-green-700 hover:to-teal-700">
+            Browse All
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -245,6 +263,23 @@ const VoucherSection = () => {
           </Select>
         </div>
       </div>
+
+      {/* User's Posted Vouchers */}
+      {userVouchers.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-xl font-semibold text-green-600">Your Posted Vouchers</h3>
+          <div className="space-y-4">
+            {userVouchers.map((voucher) => (
+              <SwipeableVoucherCard
+                key={voucher.id}
+                voucher={voucher}
+                onEdit={handleEditVoucher}
+                onDelete={handleDeleteVoucher}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Voucher Listings */}
       <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">

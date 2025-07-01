@@ -1,10 +1,11 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Play, Tv, Music, Star, Clock, Zap, TrendingDown } from "lucide-react";
+import PostVoucherModal from "./PostVoucherModal";
+import SwipeableVoucherCard from "./SwipeableVoucherCard";
 
 const subscriptionData = [
   {
@@ -96,6 +97,19 @@ const subscriptionData = [
 const SubscriptionSection = () => {
   const [filterCategory, setFilterCategory] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
+  const [userSubscriptions, setUserSubscriptions] = useState<any[]>([]);
+
+  const handlePostSubscription = (newSubscription: any) => {
+    setUserSubscriptions(prev => [newSubscription, ...prev]);
+  };
+
+  const handleEditSubscription = (subscription: any) => {
+    console.log("Edit subscription:", subscription);
+  };
+
+  const handleDeleteSubscription = (id: number) => {
+    setUserSubscriptions(prev => prev.filter(s => s.id !== id));
+  };
 
   const filteredData = subscriptionData
     .filter(item => filterCategory === "all" || item.category === filterCategory)
@@ -119,9 +133,12 @@ const SubscriptionSection = () => {
             Get premium subscriptions at discounted rates from verified sellers
           </p>
         </div>
-        <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
-          Sell Your Subscriptions
-        </Button>
+        <div className="flex gap-2">
+          <PostVoucherModal category="subscriptions" onPost={handlePostSubscription} />
+          <Button className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+            Browse All
+          </Button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -173,6 +190,23 @@ const SubscriptionSection = () => {
           </div>
         </CardContent>
       </Card>
+
+      {/* User's Posted Subscriptions */}
+      {userSubscriptions.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-xl font-semibold text-purple-600">Your Posted Subscriptions</h3>
+          <div className="space-y-4">
+            {userSubscriptions.map((subscription) => (
+              <SwipeableVoucherCard
+                key={subscription.id}
+                voucher={subscription}
+                onEdit={handleEditSubscription}
+                onDelete={handleDeleteSubscription}
+              />
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Subscription Listings */}
       <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
