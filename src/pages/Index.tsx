@@ -57,9 +57,9 @@ const Index = () => {
     }, 100);
   };
 
-  // Smooth transition effect
+  // Smooth transition effect with proper type casting
   useEffect(() => {
-    const tabContent = document.querySelector('[data-state="active"]');
+    const tabContent = document.querySelector('[data-state="active"]') as HTMLElement;
     if (tabContent) {
       tabContent.style.opacity = '0';
       tabContent.style.transform = 'translateY(10px)';
