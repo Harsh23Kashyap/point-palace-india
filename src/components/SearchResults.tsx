@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,14 +8,19 @@ import { Gavel, Heart, Bell, Clock, Filter } from "lucide-react";
 
 interface SearchResultsProps {
   query: string;
+  filters?: {
+    category: string;
+    priceRange: string;
+    type: string;
+  };
 }
 
-const SearchResults = ({ query }: SearchResultsProps) => {
+const SearchResults = ({ query, filters }: SearchResultsProps) => {
   const [bidAmount, setBidAmount] = useState("");
   const [watchlisted, setWatchlisted] = useState<string[]>([]);
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [priceRange, setPriceRange] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState(filters?.category || "all");
+  const [typeFilter, setTypeFilter] = useState(filters?.type || "all");
+  const [priceRange, setPriceRange] = useState(filters?.priceRange || "all");
 
   const mockResults = [
     {
@@ -114,7 +118,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
       </div>
 
       {/* Filters */}
-      <Card className="bg-gray-50">
+      <Card className="bg-gray-50/80 backdrop-blur-sm">
         <CardHeader className="pb-3">
           <CardTitle className="text-lg flex items-center gap-2">
             <Filter className="h-5 w-5" />
@@ -126,7 +130,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
             <div>
               <label className="text-sm font-medium mb-2 block">Category</label>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -143,7 +147,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
             <div>
               <label className="text-sm font-medium mb-2 block">Type</label>
               <Select value={typeFilter} onValueChange={setTypeFilter}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -158,7 +162,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
             <div>
               <label className="text-sm font-medium mb-2 block">Price Range</label>
               <Select value={priceRange} onValueChange={setPriceRange}>
-                <SelectTrigger>
+                <SelectTrigger className="bg-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -178,7 +182,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
                   setTypeFilter("all");
                   setPriceRange("all");
                 }}
-                className="w-full"
+                className="w-full hover:bg-gray-100 transition-colors duration-200"
               >
                 Clear Filters
               </Button>
@@ -189,7 +193,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
 
       <div className="grid gap-4">
         {filteredResults.map((item) => (
-          <Card key={item.id} className="bg-white/80 border-0 shadow-sm hover:shadow-md transition-shadow">
+          <Card key={item.id} className="bg-white/95 border-0 shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-[1.02]">
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div>
@@ -207,7 +211,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
                   variant="ghost"
                   size="sm"
                   onClick={() => toggleWatchlist(item.id)}
-                  className={watchlisted.includes(item.id) ? "text-red-500" : "text-gray-400"}
+                  className={`${watchlisted.includes(item.id) ? "text-red-500" : "text-gray-400"} hover:scale-110 transition-all duration-200`}
                 >
                   <Heart className={`h-4 w-4 ${watchlisted.includes(item.id) ? "fill-current" : ""}`} />
                 </Button>
@@ -244,14 +248,14 @@ const SearchResults = ({ query }: SearchResultsProps) => {
                       <Button 
                         size="sm" 
                         onClick={() => handleBid(item.id)}
-                        className="bg-orange-600 hover:bg-orange-700"
+                        className="bg-orange-600 hover:bg-orange-700 transform hover:scale-105 transition-all duration-200"
                       >
                         <Gavel className="h-3 w-3 mr-1" />
                         Bid
                       </Button>
                     </div>
                   ) : (
-                    <Button size="sm" className="bg-green-600 hover:bg-green-700">
+                    <Button size="sm" className="bg-green-600 hover:bg-green-700 transform hover:scale-105 transition-all duration-200">
                       Buy Now
                     </Button>
                   )}
@@ -259,6 +263,7 @@ const SearchResults = ({ query }: SearchResultsProps) => {
                     variant="outline" 
                     size="sm"
                     onClick={() => toggleWatchlist(item.id)}
+                    className="hover:bg-gray-50 transition-colors duration-200"
                   >
                     <Bell className="h-3 w-3 mr-1" />
                     {watchlisted.includes(item.id) ? "Watching" : "Watch"}

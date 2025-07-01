@@ -13,7 +13,6 @@ const hacks = [
     content: "Use HDFC Bill Pay portal instead of direct payment to get 5X reward points on utility bills. Works for electricity, gas, and mobile recharges.",
     author: "CreditCardNinja",
     category: "credit-cards",
-    difficulty: "Easy",
     likes: 234,
     shares: 45,
     timeAgo: "2h ago",
@@ -26,7 +25,6 @@ const hacks = [
     content: "Transfer Axis EDGE Miles to Vistara during their quarterly bonus campaigns. You can get up to 40% bonus miles. Next campaign expected in March 2024.",
     author: "MilesGuru",
     category: "airlines",
-    difficulty: "Medium",
     likes: 189,
     shares: 67,
     timeAgo: "5h ago",
@@ -39,7 +37,6 @@ const hacks = [
     content: "Book Marriott hotels using points + cash option during peak season. Often 40% cheaper than cash rates. Combine with credit card free night certificates.",
     author: "HotelHacker",
     category: "hotels",
-    difficulty: "Advanced",
     likes: 156,
     shares: 89,
     timeAgo: "1d ago",
@@ -52,7 +49,6 @@ const hacks = [
     content: "Use specific credit cards during Prime Day for maximum benefits: SBI Prime for 10% CB + HDFC Millennia for 5% CB on Amazon Pay. Timing is everything!",
     author: "DealsExpert",
     category: "vouchers",
-    difficulty: "Advanced",
     likes: 312,
     shares: 123,
     timeAgo: "2d ago",
@@ -65,11 +61,8 @@ const HacksSection = () => {
   const [likedHacks, setLikedHacks] = useState<string[]>([]);
   const [bookmarkedHacks, setBookmarkedHacks] = useState<string[]>([]);
   const [categoryFilter, setCategoryFilter] = useState("all");
-  const [difficultyFilter, setDifficultyFilter] = useState("all");
 
-  const filteredHacks = hacks
-    .filter(hack => categoryFilter === "all" || hack.category === categoryFilter)
-    .filter(hack => difficultyFilter === "all" || hack.difficulty === difficultyFilter);
+  const filteredHacks = hacks.filter(hack => categoryFilter === "all" || hack.category === categoryFilter);
 
   const toggleLike = (hackId: string) => {
     setLikedHacks(prev => 
@@ -85,15 +78,6 @@ const HacksSection = () => {
         ? prev.filter(id => id !== hackId)
         : [...prev, hackId]
     );
-  };
-
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case "Easy": return "bg-green-100 text-green-800";
-      case "Medium": return "bg-yellow-100 text-yellow-800";
-      case "Advanced": return "bg-red-100 text-red-800";
-      default: return "bg-gray-100 text-gray-800";
-    }
   };
 
   const getCategoryIcon = (category: string) => {
@@ -113,7 +97,7 @@ const HacksSection = () => {
           <Lightbulb className="h-6 w-6 text-yellow-500" />
           Reward Hacks & Tips
         </h2>
-        <Button className="bg-yellow-500 hover:bg-yellow-600">
+        <Button className="bg-yellow-500 hover:bg-yellow-600 transform hover:scale-105 transition-all duration-200">
           <Plus className="h-4 w-4 mr-2" />
           Share Hack
         </Button>
@@ -136,33 +120,15 @@ const HacksSection = () => {
             </SelectContent>
           </Select>
         </div>
-        
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Difficulty:</span>
-          <Select value={difficultyFilter} onValueChange={setDifficultyFilter}>
-            <SelectTrigger className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Levels</SelectItem>
-              <SelectItem value="Easy">Easy</SelectItem>
-              <SelectItem value="Medium">Medium</SelectItem>
-              <SelectItem value="Advanced">Advanced</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
       </div>
 
       <div className="grid gap-4">
         {filteredHacks.map((hack) => (
-          <Card key={hack.id} className="bg-white/90 border-0 shadow-sm hover:shadow-md transition-shadow">
+          <Card key={hack.id} className="bg-white/95 border-0 shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-[1.02]">
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge className={getDifficultyColor(hack.difficulty)}>
-                      {hack.difficulty}
-                    </Badge>
                     <Badge variant="secondary" className="flex items-center gap-1">
                       {getCategoryIcon(hack.category)}
                       {hack.category.replace('-', ' ')}
@@ -195,7 +161,7 @@ const HacksSection = () => {
                   variant="ghost"
                   size="sm"
                   onClick={() => toggleBookmark(hack.id)}
-                  className={bookmarkedHacks.includes(hack.id) ? "text-blue-600" : "text-gray-400"}
+                  className={`${bookmarkedHacks.includes(hack.id) ? "text-blue-600" : "text-gray-400"} hover:scale-110 transition-all duration-200`}
                 >
                   <Bookmark className={`h-4 w-4 ${bookmarkedHacks.includes(hack.id) ? "fill-current" : ""}`} />
                 </Button>
@@ -209,7 +175,7 @@ const HacksSection = () => {
               
               <div className="flex flex-wrap gap-1 mb-4">
                 {hack.tags.map((tag, index) => (
-                  <Badge key={index} variant="outline" className="text-xs">
+                  <Badge key={index} variant="outline" className="text-xs hover:bg-gray-100 cursor-pointer transition-colors duration-200">
                     #{tag}
                   </Badge>
                 ))}
@@ -221,19 +187,19 @@ const HacksSection = () => {
                     variant="ghost"
                     size="sm"
                     onClick={() => toggleLike(hack.id)}
-                    className={`${likedHacks.includes(hack.id) ? "text-red-500" : "text-gray-600"} hover:text-red-500`}
+                    className={`${likedHacks.includes(hack.id) ? "text-red-500" : "text-gray-600"} hover:text-red-500 hover:scale-110 transition-all duration-200`}
                   >
                     <ThumbsUp className={`h-4 w-4 mr-1 ${likedHacks.includes(hack.id) ? "fill-current" : ""}`} />
                     {hack.likes + (likedHacks.includes(hack.id) ? 1 : 0)}
                   </Button>
                   
-                  <Button variant="ghost" size="sm" className="text-gray-600 hover:text-blue-500">
+                  <Button variant="ghost" size="sm" className="text-gray-600 hover:text-blue-500 hover:scale-110 transition-all duration-200">
                     <Share2 className="h-4 w-4 mr-1" />
                     {hack.shares}
                   </Button>
                 </div>
                 
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" className="hover:bg-yellow-50 hover:border-yellow-300 transition-all duration-200 transform hover:scale-105">
                   Try This Hack
                 </Button>
               </div>
@@ -253,7 +219,7 @@ const HacksSection = () => {
         <CardContent>
           <div className="flex flex-wrap gap-2">
             {["5X Points", "Cashback", "Miles Transfer", "Prime Day", "Netflix Hack", "Flight Deals", "Credit Card Tricks", "Hotel Upgrades"].map((tag) => (
-              <Badge key={tag} className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer">
+              <Badge key={tag} className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer transform hover:scale-105 transition-all duration-200">
                 #{tag}
               </Badge>
             ))}

@@ -1,11 +1,11 @@
-
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
-import { CreditCard, Plane, Play, Gift, Calculator, TrendingUp, Shield, Users, Search, Bell, MessageSquare, Lightbulb, Gavel } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { CreditCard, Plane, Play, Gift, Calculator, TrendingUp, Shield, Users, Search, Bell, MessageSquare, Lightbulb, Gavel, Filter, X } from "lucide-react";
 import PointCalculator from "@/components/PointCalculator";
 import CreditCardSection from "@/components/CreditCardSection";
 import AirlineHotelSection from "@/components/AirlineHotelSection";
@@ -14,11 +14,21 @@ import VoucherSection from "@/components/VoucherSection";
 import SearchResults from "@/components/SearchResults";
 import DiscussionForum from "@/components/DiscussionForum";
 import HacksSection from "@/components/HacksSection";
+import BiddingSection from "@/components/BiddingSection";
+import AlertsSection from "@/components/AlertsSection";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("home");
   const [searchQuery, setSearchQuery] = useState("");
   const [isSearching, setIsSearching] = useState(false);
+  const [showBidding, setShowBidding] = useState(false);
+  const [showAlerts, setShowAlerts] = useState(false);
+  const [searchFilters, setSearchFilters] = useState({
+    category: "all",
+    priceRange: "all",
+    type: "all"
+  });
+  const [showSearchFilters, setShowSearchFilters] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,14 +38,47 @@ const Index = () => {
     }
   };
 
+  const handleStartBidding = () => {
+    setShowBidding(true);
+    // Smooth scroll to bidding section
+    setTimeout(() => {
+      document.getElementById('bidding-section')?.scrollIntoView({ 
+        behavior: 'smooth' 
+      });
+    }, 100);
+  };
+
+  const handleShowAlerts = () => {
+    setShowAlerts(true);
+    setTimeout(() => {
+      document.getElementById('alerts-section')?.scrollIntoView({ 
+        behavior: 'smooth' 
+      });
+    }, 100);
+  };
+
+  // Smooth transition effect
+  useEffect(() => {
+    const tabContent = document.querySelector('[data-state="active"]');
+    if (tabContent) {
+      tabContent.style.opacity = '0';
+      tabContent.style.transform = 'translateY(10px)';
+      setTimeout(() => {
+        tabContent.style.transition = 'all 0.3s ease-out';
+        tabContent.style.opacity = '1';
+        tabContent.style.transform = 'translateY(0)';
+      }, 50);
+    }
+  }, [activeTab]);
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
       {/* Header */}
-      <header className="bg-white/90 backdrop-blur-sm border-b border-gray-100 shadow-sm sticky top-0 z-50">
+      <header className="bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm sticky top-0 z-50 transition-all duration-300">
         <div className="container mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="bg-gradient-to-r from-blue-600 to-green-600 rounded-xl p-2.5">
+              <div className="bg-gradient-to-r from-blue-600 to-green-600 rounded-xl p-2.5 transform hover:scale-105 transition-transform duration-200">
                 <TrendingUp className="h-7 w-7 text-white" />
               </div>
               <div>
@@ -46,29 +89,106 @@ const Index = () => {
               </div>
             </div>
             
-            {/* Search Bar */}
-            <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-8">
+            {/* Search Bar with Filters */}
+            <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-8 relative">
               <div className="relative w-full">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
                 <Input
                   placeholder="Search points, vouchers, subscriptions..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 bg-gray-50 border-0 focus:bg-white"
+                  className="pl-10 pr-12 bg-gray-50 border-0 focus:bg-white transition-all duration-200 focus:shadow-md"
                 />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowSearchFilters(!showSearchFilters)}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 p-0 hover:bg-gray-100"
+                >
+                  <Filter className="h-3 w-3" />
+                </Button>
               </div>
+              
+              {/* Search Filters Dropdown */}
+              {showSearchFilters && (
+                <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg border p-4 z-50 animate-fade-in">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-medium">Filters</h3>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowSearchFilters(false)}
+                      className="h-6 w-6 p-0"
+                    >
+                      <X className="h-3 w-3" />
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-3">
+                    <div>
+                      <label className="text-xs text-gray-600 mb-1 block">Category</label>
+                      <Select value={searchFilters.category} onValueChange={(value) => setSearchFilters({...searchFilters, category: value})}>
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All</SelectItem>
+                          <SelectItem value="credit-cards">Credit Cards</SelectItem>
+                          <SelectItem value="airlines">Airlines</SelectItem>
+                          <SelectItem value="hotels">Hotels</SelectItem>
+                          <SelectItem value="subscriptions">Subscriptions</SelectItem>
+                          <SelectItem value="vouchers">Vouchers</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-xs text-gray-600 mb-1 block">Type</label>
+                      <Select value={searchFilters.type} onValueChange={(value) => setSearchFilters({...searchFilters, type: value})}>
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Types</SelectItem>
+                          <SelectItem value="points">Points</SelectItem>
+                          <SelectItem value="vouchers">Vouchers</SelectItem>
+                          <SelectItem value="subscriptions">Subscriptions</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <label className="text-xs text-gray-600 mb-1 block">Price</label>
+                      <Select value={searchFilters.priceRange} onValueChange={(value) => setSearchFilters({...searchFilters, priceRange: value})}>
+                        <SelectTrigger className="h-8 text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="all">All Prices</SelectItem>
+                          <SelectItem value="low">Under ₹5K</SelectItem>
+                          <SelectItem value="medium">₹5K - ₹20K</SelectItem>
+                          <SelectItem value="high">Above ₹20K</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+              )}
             </form>
 
             <div className="flex items-center space-x-2">
-              <Button variant="ghost" size="sm" className="relative">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="relative hover:bg-gray-100 transition-colors duration-200"
+                onClick={handleShowAlerts}
+              >
                 <Bell className="h-4 w-4" />
-                <span className="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full"></span>
+                <span className="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full animate-pulse"></span>
               </Button>
               <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
                 <Shield className="h-3 w-3 mr-1" />
                 KYC Verified
               </Badge>
-              <Button size="sm" className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700">
+              <Button size="sm" className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-200 transform hover:scale-105">
                 Sign In
               </Button>
             </div>
@@ -82,7 +202,7 @@ const Index = () => {
                 placeholder="Search anything..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-gray-50 border-0"
+                className="pl-10 bg-gray-50 border-0 focus:bg-white transition-all duration-200"
               />
             </div>
           </form>
@@ -91,40 +211,40 @@ const Index = () => {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-7 mb-6 bg-white shadow-sm h-auto p-1">
-            <TabsTrigger value="home" className="flex flex-col items-center gap-1 py-2">
+          <TabsList className="grid w-full grid-cols-7 mb-6 bg-white shadow-sm h-auto p-1 rounded-xl">
+            <TabsTrigger value="home" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
               <TrendingUp className="h-4 w-4" />
               <span className="text-xs">Home</span>
             </TabsTrigger>
-            <TabsTrigger value="credit-cards" className="flex flex-col items-center gap-1 py-2">
+            <TabsTrigger value="credit-cards" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
               <CreditCard className="h-4 w-4" />
               <span className="text-xs">Cards</span>
             </TabsTrigger>
-            <TabsTrigger value="travel" className="flex flex-col items-center gap-1 py-2">
+            <TabsTrigger value="travel" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
               <Plane className="h-4 w-4" />
               <span className="text-xs">Travel</span>
             </TabsTrigger>
-            <TabsTrigger value="subscriptions" className="flex flex-col items-center gap-1 py-2">
+            <TabsTrigger value="subscriptions" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
               <Play className="h-4 w-4" />
               <span className="text-xs">Subs</span>
             </TabsTrigger>
-            <TabsTrigger value="vouchers" className="flex flex-col items-center gap-1 py-2">
+            <TabsTrigger value="vouchers" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
               <Gift className="h-4 w-4" />
               <span className="text-xs">Vouchers</span>
             </TabsTrigger>
-            <TabsTrigger value="forum" className="flex flex-col items-center gap-1 py-2">
+            <TabsTrigger value="forum" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
               <MessageSquare className="h-4 w-4" />
               <span className="text-xs">Forum</span>
             </TabsTrigger>
-            <TabsTrigger value="hacks" className="flex flex-col items-center gap-1 py-2">
+            <TabsTrigger value="hacks" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
               <Lightbulb className="h-4 w-4" />
               <span className="text-xs">Hacks</span>
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="home" className="space-y-6">
+          <TabsContent value="home" className="space-y-6 transition-all duration-300">
             {/* Hero Section */}
-            <div className="text-center py-8 bg-gradient-to-r from-blue-600 to-green-600 rounded-2xl text-white relative overflow-hidden">
+            <div className="text-center py-8 bg-gradient-to-r from-blue-600 to-green-600 rounded-2xl text-white relative overflow-hidden transform hover:scale-[1.02] transition-transform duration-300">
               <div className="absolute inset-0 bg-black/10"></div>
               <div className="relative z-10">
                 <h2 className="text-3xl font-bold mb-3">Turn Your Rewards into Cash</h2>
@@ -132,11 +252,16 @@ const Index = () => {
                   Sell credit card points, airline miles, subscriptions & vouchers safely
                 </p>
                 <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
-                  <Button size="lg" variant="secondary" className="bg-white text-blue-600 hover:bg-gray-100">
+                  <Button 
+                    size="lg" 
+                    variant="secondary" 
+                    className="bg-white text-blue-600 hover:bg-gray-100 transform hover:scale-105 transition-all duration-200"
+                    onClick={handleStartBidding}
+                  >
                     <Gavel className="h-4 w-4 mr-2" />
                     Start Bidding
                   </Button>
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600">
+                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600 transform hover:scale-105 transition-all duration-200">
                     Browse Marketplace
                   </Button>
                 </div>
@@ -145,27 +270,27 @@ const Index = () => {
 
             {/* Quick Stats */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <Card className="text-center border-0 shadow-sm bg-white/50">
+              <Card className="text-center border-0 shadow-sm bg-white/80 hover:bg-white hover:shadow-md transition-all duration-300 transform hover:scale-105">
                 <CardContent className="pt-4 pb-3">
-                  <div className="text-xl font-bold text-blue-600">₹50L+</div>
+                  <div className="text-xl font-bold text-blue-600 animate-pulse">₹50L+</div>
                   <p className="text-xs text-gray-600">Total Traded</p>
                 </CardContent>
               </Card>
-              <Card className="text-center border-0 shadow-sm bg-white/50">
+              <Card className="text-center border-0 shadow-sm bg-white/80 hover:bg-white hover:shadow-md transition-all duration-300 transform hover:scale-105">
                 <CardContent className="pt-4 pb-3">
-                  <div className="text-xl font-bold text-green-600">10K+</div>
+                  <div className="text-xl font-bold text-green-600 animate-pulse">10K+</div>
                   <p className="text-xs text-gray-600">Active Users</p>
                 </CardContent>
               </Card>
-              <Card className="text-center border-0 shadow-sm bg-white/50">
+              <Card className="text-center border-0 shadow-sm bg-white/80 hover:bg-white hover:shadow-md transition-all duration-300 transform hover:scale-105">
                 <CardContent className="pt-4 pb-3">
-                  <div className="text-xl font-bold text-orange-600">15+</div>
+                  <div className="text-xl font-bold text-orange-600 animate-pulse">15+</div>
                   <p className="text-xs text-gray-600">Partner Banks</p>
                 </CardContent>
               </Card>
-              <Card className="text-center border-0 shadow-sm bg-white/50">
+              <Card className="text-center border-0 shadow-sm bg-white/80 hover:bg-white hover:shadow-md transition-all duration-300 transform hover:scale-105">
                 <CardContent className="pt-4 pb-3">
-                  <div className="text-xl font-bold text-purple-600">24/7</div>
+                  <div className="text-xl font-bold text-purple-600 animate-pulse">24/7</div>
                   <p className="text-xs text-gray-600">Support</p>
                 </CardContent>
               </Card>
@@ -173,13 +298,13 @@ const Index = () => {
 
             {/* Categories Grid */}
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
-              <Card className="cursor-pointer hover:shadow-md transition-all duration-200 border-0 bg-white/80" onClick={() => setActiveTab("credit-cards")}>
+              <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white/90 transform hover:scale-105 hover:-translate-y-1" onClick={() => setActiveTab("credit-cards")}>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <div className="p-2 bg-blue-100 rounded-lg">
                       <CreditCard className="h-6 w-6 text-blue-600" />
                     </div>
-                    <Badge className="bg-red-500 text-white text-xs">Hot</Badge>
+                    <Badge className="bg-red-500 text-white text-xs animate-bounce">Hot</Badge>
                   </div>
                   <CardTitle className="text-lg">Credit Cards</CardTitle>
                 </CardHeader>
@@ -193,7 +318,7 @@ const Index = () => {
                 </CardContent>
               </Card>
 
-              <Card className="cursor-pointer hover:shadow-md transition-all duration-200 border-0 bg-white/80" onClick={() => setActiveTab("travel")}>
+              <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white/90 transform hover:scale-105 hover:-translate-y-1" onClick={() => setActiveTab("travel")}>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <div className="p-2 bg-orange-100 rounded-lg">
@@ -213,7 +338,7 @@ const Index = () => {
                 </CardContent>
               </Card>
 
-              <Card className="cursor-pointer hover:shadow-md transition-all duration-200 border-0 bg-white/80" onClick={() => setActiveTab("subscriptions")}>
+              <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white/90 transform hover:scale-105 hover:-translate-y-1" onClick={() => setActiveTab("subscriptions")}>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <div className="p-2 bg-purple-100 rounded-lg">
@@ -233,7 +358,7 @@ const Index = () => {
                 </CardContent>
               </Card>
 
-              <Card className="cursor-pointer hover:shadow-md transition-all duration-200 border-0 bg-white/80" onClick={() => setActiveTab("vouchers")}>
+              <Card className="cursor-pointer hover:shadow-lg transition-all duration-300 border-0 bg-white/90 transform hover:scale-105 hover:-translate-y-1" onClick={() => setActiveTab("vouchers")}>
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between">
                     <div className="p-2 bg-green-100 rounded-lg">
@@ -256,33 +381,47 @@ const Index = () => {
 
             {/* Point Calculator */}
             <PointCalculator />
+
+            {/* Bidding Section */}
+            {showBidding && (
+              <div id="bidding-section" className="animate-fade-in">
+                <BiddingSection />
+              </div>
+            )}
+
+            {/* Alerts Section */}
+            {showAlerts && (
+              <div id="alerts-section" className="animate-fade-in">
+                <AlertsSection />
+              </div>
+            )}
           </TabsContent>
 
-          <TabsContent value="search">
-            <SearchResults query={searchQuery} />
+          <TabsContent value="search" className="transition-all duration-300">
+            <SearchResults query={searchQuery} filters={searchFilters} />
           </TabsContent>
 
-          <TabsContent value="credit-cards">
+          <TabsContent value="credit-cards" className="transition-all duration-300">
             <CreditCardSection />
           </TabsContent>
 
-          <TabsContent value="travel">
+          <TabsContent value="travel" className="transition-all duration-300">
             <AirlineHotelSection />
           </TabsContent>
 
-          <TabsContent value="subscriptions">
+          <TabsContent value="subscriptions" className="transition-all duration-300">
             <SubscriptionSection />
           </TabsContent>
 
-          <TabsContent value="vouchers">
+          <TabsContent value="vouchers" className="transition-all duration-300">
             <VoucherSection />
           </TabsContent>
 
-          <TabsContent value="forum">
+          <TabsContent value="forum" className="transition-all duration-300">
             <DiscussionForum />
           </TabsContent>
 
-          <TabsContent value="hacks">
+          <TabsContent value="hacks" className="transition-all duration-300">
             <HacksSection />
           </TabsContent>
         </Tabs>
