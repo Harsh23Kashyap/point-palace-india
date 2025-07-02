@@ -1,80 +1,130 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CreditCard, TrendingUp, Star, Clock } from "lucide-react";
+import { CreditCard, Star, Clock, TrendingUp, Plus } from "lucide-react";
+import PostVoucherModal from "./PostVoucherModal";
+import SwipeableVoucherCard from "./SwipeableVoucherCard";
+import ChatModal from "./ChatModal";
 
 const creditCardData = [
   {
     id: 1,
     bank: "HDFC Bank",
-    card: "Infinia",
-    points: 5000,
-    rate: 0.50,
-    value: 2500,
-    seller: "Rahul K.",
-    rating: 4.8,
+    card: "Regalia Gold",
+    points: 50000,
+    value: 17500,
+    salePrice: 15000,
+    ratePerPoint: 0.30,
+    seller: "Arjun K.",
+    rating: 4.9,
     timeLeft: "2 hours",
+    category: "premium",
     featured: true,
   },
   {
     id: 2,
     bank: "Axis Bank",
-    card: "EDGE Rewards",
-    points: 10000,
-    rate: 0.20,
-    value: 2000,
-    seller: "Priya S.",
-    rating: 4.9,
-    timeLeft: "1 day",
+    card: "Magnus",
+    points: 75000,
+    value: 30000,
+    salePrice: 26000,
+    ratePerPoint: 0.35,
+    seller: "Priya M.",
+    rating: 4.8,
+    timeLeft: "5 hours",
+    category: "super-premium",
     featured: false,
   },
   {
     id: 3,
     bank: "ICICI Bank",
-    card: "Payback",
-    points: 8000,
-    rate: 0.25,
-    value: 2000,
-    seller: "Amit M.",
+    card: "Sapphire",
+    points: 40000,
+    value: 14000,
+    salePrice: 12000,
+    ratePerPoint: 0.30,
+    seller: "Rohit S.",
     rating: 4.7,
-    timeLeft: "5 hours",
+    timeLeft: "1 day",
+    category: "premium",
     featured: false,
   },
   {
     id: 4,
-    bank: "SBI Card",
+    bank: "SBI Bank",
     card: "Elite",
-    points: 6000,
-    rate: 0.25,
-    value: 1500,
-    seller: "Neha D.",
+    points: 60000,
+    value: 21000,
+    salePrice: 18000,
+    ratePerPoint: 0.30,
+    seller: "Anita R.",
+    rating: 4.9,
+    timeLeft: "3 hours",
+    category: "premium",
+    featured: false,
+  },
+  {
+    id: 5,
+    bank: "Standard Chartered",
+    card: "Ultimate",
+    points: 80000,
+    value: 32000,
+    salePrice: 28000,
+    ratePerPoint: 0.35,
+    seller: "Vivek T.",
     rating: 4.6,
-    timeLeft: "3 days",
+    timeLeft: "6 hours",
+    category: "super-premium",
+    featured: false,
+  },
+  {
+    id: 6,
+    bank: "Kotak Mahindra",
+    card: "Zenith",
+    points: 55000,
+    value: 19250,
+    salePrice: 16500,
+    ratePerPoint: 0.30,
+    seller: "Smita L.",
+    rating: 4.8,
+    timeLeft: "4 hours",
+    category: "premium",
     featured: false,
   },
 ];
 
 const CreditCardSection = () => {
   const [filterBank, setFilterBank] = useState("all");
+  const [filterCategory, setFilterCategory] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
-  const [showSellForm, setShowSellForm] = useState(false);
+  const [userPoints, setUserPoints] = useState<any[]>([]);
+
+  const handlePostPoints = (newPoints: any) => {
+    setUserPoints(prev => [newPoints, ...prev]);
+  };
+
+  const handleEditPoints = (points: any) => {
+    console.log("Edit points:", points);
+  };
+
+  const handleDeletePoints = (id: number) => {
+    setUserPoints(prev => prev.filter(p => p.id !== id));
+  };
 
   const filteredData = creditCardData
-    .filter(item => filterBank === "all" || item.bank.toLowerCase().includes(filterBank))
+    .filter(item => filterBank === "all" || item.bank === filterBank)
+    .filter(item => filterCategory === "all" || item.category === filterCategory)
     .sort((a, b) => {
       if (sortBy === "featured") return b.featured ? 1 : -1;
       if (sortBy === "value") return b.value - a.value;
-      if (sortBy === "rate") return b.rate - a.rate;
       return 0;
     });
 
   return (
     <div className="space-y-6">
-      {/* Header */}
+      {/* Header with Sell Button */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold flex items-center gap-3">
@@ -82,86 +132,48 @@ const CreditCardSection = () => {
             Credit Card Points Marketplace
           </h2>
           <p className="text-gray-600 mt-2">
-            Buy and sell reward points from major Indian banks
+            Convert your credit card reward points to cash with trusted buyers
           </p>
         </div>
-        <Button 
-          onClick={() => setShowSellForm(!showSellForm)}
-          className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700"
-        >
-          Sell Your Points
-        </Button>
+        <div className="flex gap-2">
+          <PostVoucherModal category="credit-cards" onPost={handlePostPoints} />
+          <Button className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
+            <Plus className="h-4 w-4 mr-2" />
+            Sell Your Points
+          </Button>
+        </div>
       </div>
-
-      {/* Sell Form */}
-      {showSellForm && (
-        <Card className="border-2 border-blue-200 bg-blue-50">
-          <CardHeader>
-            <CardTitle>List Your Credit Card Points</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-3 gap-4">
-              <div>
-                <label className="block text-sm font-medium mb-2">Bank</label>
-                <Select>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select bank" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="hdfc">HDFC Bank</SelectItem>
-                    <SelectItem value="axis">Axis Bank</SelectItem>
-                    <SelectItem value="icici">ICICI Bank</SelectItem>
-                    <SelectItem value="sbi">SBI Card</SelectItem>
-                    <SelectItem value="yes">Yes Bank</SelectItem>
-                    <SelectItem value="sc">Standard Chartered</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Card Type</label>
-                <Select>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select card" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="infinia">Infinia</SelectItem>
-                    <SelectItem value="regalia">Regalia</SelectItem>
-                    <SelectItem value="edge">EDGE Rewards</SelectItem>
-                    <SelectItem value="payback">Payback</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-2">Points Available</label>
-                <Input type="number" placeholder="Enter points" />
-              </div>
-            </div>
-            <div className="flex gap-4 mt-4">
-              <Button className="bg-green-600 hover:bg-green-700">
-                List Points for Sale
-              </Button>
-              <Button variant="outline" onClick={() => setShowSellForm(false)}>
-                Cancel
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Filters */}
       <div className="flex flex-wrap gap-4 items-center">
         <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Filter by Bank:</span>
+          <span className="text-sm font-medium">Bank:</span>
           <Select value={filterBank} onValueChange={setFilterBank}>
             <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Banks</SelectItem>
-              <SelectItem value="hdfc">HDFC</SelectItem>
-              <SelectItem value="axis">Axis</SelectItem>
-              <SelectItem value="icici">ICICI</SelectItem>
-              <SelectItem value="sbi">SBI</SelectItem>
+              <SelectItem value="HDFC Bank">HDFC Bank</SelectItem>
+              <SelectItem value="Axis Bank">Axis Bank</SelectItem>
+              <SelectItem value="ICICI Bank">ICICI Bank</SelectItem>
+              <SelectItem value="SBI Bank">SBI Bank</SelectItem>
+              <SelectItem value="Standard Chartered">Standard Chartered</SelectItem>
+              <SelectItem value="Kotak Mahindra">Kotak Mahindra</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        
+        <div className="flex items-center gap-2">
+          <span className="text-sm font-medium">Category:</span>
+          <Select value={filterCategory} onValueChange={setFilterCategory}>
+            <SelectTrigger className="w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Categories</SelectItem>
+              <SelectItem value="premium">Premium</SelectItem>
+              <SelectItem value="super-premium">Super Premium</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -175,96 +187,136 @@ const CreditCardSection = () => {
             <SelectContent>
               <SelectItem value="featured">Featured</SelectItem>
               <SelectItem value="value">Highest Value</SelectItem>
-              <SelectItem value="rate">Best Rate</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
 
-      {/* Points Listings */}
-      <div className="grid lg:grid-cols-2 gap-6">
-        {filteredData.map((item) => (
-          <Card key={item.id} className={`hover:shadow-lg transition-all ${item.featured ? 'ring-2 ring-blue-500 bg-gradient-to-br from-blue-50 to-white' : ''}`}>
+      {/* User's Posted Points */}
+      {userPoints.length > 0 && (
+        <div className="space-y-4">
+          <h3 className="text-xl font-semibold text-blue-600">Your Posted Points</h3>
+          <div className="space-y-4">
+            {userPoints.map((points) => (
+              <SwipeableVoucherCard
+                key={points.id}
+                voucher={points}
+                onEdit={handleEditPoints}
+                onDelete={handleDeletePoints}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Enhanced Credit Card Listings */}
+      <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        {creditCardData.map((item) => (
+          <Card key={item.id} className={`hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br ${
+            item.featured ? 'from-blue-50 to-white ring-2 ring-blue-200' : 'from-white to-gray-50/50'
+          }`}>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg p-2">
-                    <CreditCard className="h-5 w-5 text-white" />
+                  <div className="p-2 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg">
+                    <CreditCard className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-lg">{item.bank}</h3>
+                    <h3 className="font-bold text-lg">{item.bank}</h3>
                     <p className="text-sm text-gray-600">{item.card}</p>
                   </div>
                 </div>
-                <div className="flex gap-1">
-                  {item.featured && <Badge className="bg-orange-500">Featured</Badge>}
-                  <Badge variant="outline">
+                <div className="flex flex-col gap-1">
+                  {item.featured && <Badge className="bg-blue-500 text-white">Featured</Badge>}
+                  <Badge variant="outline" className="text-xs">
                     <Clock className="h-3 w-3 mr-1" />
                     {item.timeLeft}
                   </Badge>
                 </div>
               </div>
             </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-gray-600">Available Points</p>
-                    <p className="text-2xl font-bold text-blue-600">
-                      {item.points.toLocaleString()}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-gray-600">Total Value</p>
-                    <p className="text-2xl font-bold text-green-600">
-                      ₹{item.value.toLocaleString()}
-                    </p>
-                  </div>
+            <CardContent className="space-y-4">
+              <div className="bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-xl">
+                <div className="flex justify-between items-center mb-2">
+                  <span className="text-sm text-gray-600">Available Points</span>
+                  <span className="text-2xl font-bold text-blue-600">{item.points.toLocaleString()}</span>
                 </div>
-                
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Rate: ₹{item.rate} per point</span>
-                  <div className="flex items-center gap-1">
-                    <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                    <span className="font-medium">{item.rating}</span>
-                  </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-gray-600">Rate per Point</span>
+                  <span className="text-lg font-semibold text-green-600">₹{item.ratePerPoint}</span>
                 </div>
-                
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-gray-600">
-                    Seller: <span className="font-medium">{item.seller}</span>
-                  </p>
-                  <Button className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700">
-                    Buy Now
-                  </Button>
+              </div>
+              
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-500">Total Value: ₹{item.value.toLocaleString()}</p>
+                  <p className="text-2xl font-bold text-green-600">₹{item.salePrice.toLocaleString()}</p>
                 </div>
+                <div className="text-right">
+                  <Badge className="bg-green-100 text-green-800 text-lg px-3 py-1">
+                    <TrendingUp className="h-4 w-4 mr-1" />
+                    Save ₹{(item.value - item.salePrice).toLocaleString()}
+                  </Badge>
+                </div>
+              </div>
+              
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-1">
+                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                  <span className="font-medium">{item.rating}</span>
+                </div>
+                <p className="text-gray-600">
+                  by <span className="font-medium">{item.seller}</span>
+                </p>
+              </div>
+              
+              <div className="flex gap-2">
+                <ChatModal 
+                  sellerName={item.seller}
+                  sellerRating={item.rating}
+                  productTitle={`${item.bank} ${item.card} Points`}
+                  productPrice={item.salePrice}
+                />
+                <Button className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700">
+                  Buy Points
+                </Button>
               </div>
             </CardContent>
           </Card>
         ))}
       </div>
 
-      {/* Market Insights */}
-      <Card className="bg-gradient-to-r from-gray-50 to-blue-50">
+      {/* Popular Banks */}
+      <Card className="bg-gradient-to-r from-blue-50 to-purple-50">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <TrendingUp className="h-5 w-5 text-blue-600" />
-            Market Insights
+            <CreditCard className="h-5 w-5 text-blue-600" />
+            Popular Banks
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid md:grid-cols-3 gap-6">
-            <div className="text-center">
-              <p className="text-2xl font-bold text-blue-600">₹0.50</p>
-              <p className="text-sm text-gray-600">Highest Rate (HDFC Infinia)</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-green-600">24</p>
-              <p className="text-sm text-gray-600">Active Listings</p>
-            </div>
-            <div className="text-center">
-              <p className="text-2xl font-bold text-purple-600">₹2.5L</p>
-              <p className="text-sm text-gray-600">Points Traded Today</p>
+          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+            {["HDFC Bank", "Axis Bank", "ICICI Bank", "SBI Bank", "Kotak", "IndusInd"].map((bank) => (
+              <div key={bank} className="text-center p-4 bg-white rounded-lg hover:shadow-md transition-shadow cursor-pointer">
+                <div className="text-2xl mb-2">🏦</div>
+                <p className="font-semibold text-sm">{bank}</p>
+                <p className="text-xs text-green-600">0.30-0.35/point</p>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Safety Notice */}
+      <Card className="border-blue-200 bg-blue-50">
+        <CardContent className="py-4">
+          <div className="flex items-center gap-3">
+            <div className="text-2xl">🛡️</div>
+            <div>
+              <h4 className="font-semibold text-blue-900">Safe Transaction Guarantee</h4>
+              <p className="text-sm text-blue-700">
+                All points are verified before listing. Full refund if points are invalid. KYC verified sellers only.
+              </p>
             </div>
           </div>
         </CardContent>

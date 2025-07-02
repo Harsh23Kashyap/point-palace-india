@@ -16,6 +16,7 @@ import DiscussionForum from "@/components/DiscussionForum";
 import HacksSection from "@/components/HacksSection";
 import BiddingSection from "@/components/BiddingSection";
 import AlertsSection from "@/components/AlertsSection";
+import MarketplaceBrowser from "@/components/MarketplaceBrowser";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("home");
@@ -23,6 +24,7 @@ const Index = () => {
   const [isSearching, setIsSearching] = useState(false);
   const [showBidding, setShowBidding] = useState(false);
   const [showAlerts, setShowAlerts] = useState(false);
+  const [showMarketplace, setShowMarketplace] = useState(false);
   const [searchFilters, setSearchFilters] = useState({
     category: "all",
     priceRange: "all",
@@ -55,6 +57,11 @@ const Index = () => {
         behavior: 'smooth' 
       });
     }, 100);
+  };
+
+  const handleBrowseMarketplace = () => {
+    setShowMarketplace(true);
+    setActiveTab("marketplace");
   };
 
   // Smooth transition effect with proper type casting
@@ -261,7 +268,12 @@ const Index = () => {
                     <Gavel className="h-4 w-4 mr-2" />
                     Start Bidding
                   </Button>
-                  <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-blue-600 transform hover:scale-105 transition-all duration-200">
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    className="border-white text-white hover:bg-white hover:text-blue-600 transform hover:scale-105 transition-all duration-200"
+                    onClick={handleBrowseMarketplace}
+                  >
                     Browse Marketplace
                   </Button>
                 </div>
@@ -395,6 +407,10 @@ const Index = () => {
                 <AlertsSection />
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="marketplace" className="transition-all duration-300">
+            <MarketplaceBrowser />
           </TabsContent>
 
           <TabsContent value="search" className="transition-all duration-300">
