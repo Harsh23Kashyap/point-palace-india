@@ -90,26 +90,26 @@ const Index = () => {
                 <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-green-600 bg-clip-text text-transparent">
                   RewardBazaar
                 </h1>
-                <p className="text-xs text-gray-500">India's #1 Rewards Marketplace</p>
+                <p className="text-xs text-gray-600">India's #1 Rewards Marketplace</p>
               </div>
             </div>
             
             {/* Search Bar with Filters */}
             <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-8 relative">
               <div className="relative w-full">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
                 <Input
                   placeholder="Search points, vouchers, subscriptions..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 pr-12 bg-gray-50 border-0 focus:bg-white transition-all duration-200 focus:shadow-md"
+                  className="pl-10 pr-12 bg-gray-50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:bg-white transition-all duration-200 focus:shadow-md"
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => setShowSearchFilters(!showSearchFilters)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 p-0 hover:bg-gray-100"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 h-6 w-6 p-0 hover:bg-gray-100 text-gray-600"
                 >
                   <Filter className="h-3 w-3" />
                 </Button>
@@ -124,19 +124,19 @@ const Index = () => {
                       variant="ghost"
                       size="sm"
                       onClick={() => setShowSearchFilters(false)}
-                      className="h-6 w-6 p-0"
+                      className="h-6 w-6 p-0 text-gray-600 hover:text-gray-800"
                     >
                       <X className="h-3 w-3" />
                     </Button>
                   </div>
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <label className="text-xs text-gray-600 mb-1 block">Category</label>
+                      <label className="text-xs text-gray-700 mb-1 block">Category</label>
                       <Select value={searchFilters.category} onValueChange={(value) => setSearchFilters({...searchFilters, category: value})}>
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-8 text-xs text-gray-800">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-white">
                           <SelectItem value="all">All</SelectItem>
                           <SelectItem value="credit-cards">Credit Cards</SelectItem>
                           <SelectItem value="airlines">Airlines</SelectItem>
@@ -147,12 +147,12 @@ const Index = () => {
                       </Select>
                     </div>
                     <div>
-                      <label className="text-xs text-gray-600 mb-1 block">Type</label>
+                      <label className="text-xs text-gray-700 mb-1 block">Type</label>
                       <Select value={searchFilters.type} onValueChange={(value) => setSearchFilters({...searchFilters, type: value})}>
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-8 text-xs text-gray-800">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-white">
                           <SelectItem value="all">All Types</SelectItem>
                           <SelectItem value="points">Points</SelectItem>
                           <SelectItem value="vouchers">Vouchers</SelectItem>
@@ -161,12 +161,12 @@ const Index = () => {
                       </Select>
                     </div>
                     <div>
-                      <label className="text-xs text-gray-600 mb-1 block">Price</label>
+                      <label className="text-xs text-gray-700 mb-1 block">Price</label>
                       <Select value={searchFilters.priceRange} onValueChange={(value) => setSearchFilters({...searchFilters, priceRange: value})}>
-                        <SelectTrigger className="h-8 text-xs">
+                        <SelectTrigger className="h-8 text-xs text-gray-800">
                           <SelectValue />
                         </SelectTrigger>
-                        <SelectContent>
+                        <SelectContent className="bg-white">
                           <SelectItem value="all">All Prices</SelectItem>
                           <SelectItem value="low">Under ₹5K</SelectItem>
                           <SelectItem value="medium">₹5K - ₹20K</SelectItem>
@@ -183,17 +183,17 @@ const Index = () => {
               <Button 
                 variant="ghost" 
                 size="sm" 
-                className="relative hover:bg-gray-100 transition-colors duration-200"
+                className="relative hover:bg-gray-100 transition-colors duration-200 text-gray-700 hover:text-gray-900"
                 onClick={handleShowAlerts}
               >
                 <Bell className="h-4 w-4" />
                 <span className="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full animate-pulse"></span>
               </Button>
-              <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs">
+              <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs border border-green-200">
                 <Shield className="h-3 w-3 mr-1" />
                 KYC Verified
               </Badge>
-              <Button size="sm" className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-200 transform hover:scale-105">
+              <Button size="sm" className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-200 transform hover:scale-105 text-white">
                 Sign In
               </Button>
             </div>
@@ -202,12 +202,12 @@ const Index = () => {
           {/* Mobile Search */}
           <form onSubmit={handleSearch} className="md:hidden mt-3">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-500" />
               <Input
                 placeholder="Search anything..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-gray-50 border-0 focus:bg-white transition-all duration-200"
+                className="pl-10 bg-gray-50 border-gray-200 text-gray-800 placeholder:text-gray-500 focus:bg-white transition-all duration-200"
               />
             </div>
           </form>
