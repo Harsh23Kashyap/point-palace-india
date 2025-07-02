@@ -7,6 +7,7 @@ import { CreditCard, Star, Clock, TrendingUp, Plus } from "lucide-react";
 import PostVoucherModal from "./PostVoucherModal";
 import SwipeableVoucherCard from "./SwipeableVoucherCard";
 import ChatModal from "./ChatModal";
+import SellerCard from "./SellerCard";
 
 const creditCardData = [
   {
@@ -17,8 +18,20 @@ const creditCardData = [
     value: 17500,
     salePrice: 15000,
     ratePerPoint: 0.30,
-    seller: "Arjun K.",
-    rating: 4.9,
+    seller: {
+      name: "Arjun K.",
+      rating: 4.9,
+      totalTransactions: 127,
+      successRate: 98.5,
+      joinDate: '2023-01-15',
+      kycStatus: 'verified' as const,
+      memberTier: 'gold' as const,
+      responseTime: '< 2 hrs',
+      lastActive: '2 hours ago',
+      totalEarnings: 85000,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Arjun',
+      verificationBadges: ['Phone Verified', 'Email Verified', 'Bank Verified']
+    },
     timeLeft: "2 hours",
     category: "premium",
     featured: true,
@@ -31,8 +44,20 @@ const creditCardData = [
     value: 30000,
     salePrice: 26000,
     ratePerPoint: 0.35,
-    seller: "Priya M.",
-    rating: 4.8,
+    seller: {
+      name: "Priya M.",
+      rating: 4.8,
+      totalTransactions: 89,
+      successRate: 96.2,
+      joinDate: '2023-03-20',
+      kycStatus: 'verified' as const,
+      memberTier: 'silver' as const,
+      responseTime: '< 1 hr',
+      lastActive: '1 hour ago',
+      totalEarnings: 62000,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Priya',
+      verificationBadges: ['Phone Verified', 'Email Verified']
+    },
     timeLeft: "5 hours",
     category: "super-premium",
     featured: false,
@@ -266,14 +291,14 @@ const CreditCardSection = () => {
                   <span className="font-medium">{item.rating}</span>
                 </div>
                 <p className="text-gray-600">
-                  by <span className="font-medium">{item.seller}</span>
+                  by <span className="font-medium">{item.seller.name}</span>
                 </p>
               </div>
               
               <div className="flex gap-2">
                 <ChatModal 
-                  sellerName={item.seller}
-                  sellerRating={item.rating}
+                  sellerName={item.seller.name}
+                  sellerRating={item.seller.rating}
                   productTitle={`${item.bank} ${item.card} Points`}
                   productPrice={item.salePrice}
                 />

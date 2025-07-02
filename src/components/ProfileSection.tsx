@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +20,7 @@ import {
   CheckCircle,
   XCircle
 } from "lucide-react";
+import KYCModal from "./KYCModal";
 
 interface ProfileSectionProps {
   user: {
@@ -29,16 +29,22 @@ interface ProfileSectionProps {
     email?: string;
     phone?: string;
     avatar: string;
-    kycStatus: 'verified' | 'pending' | 'rejected';
+    kycStatus: 'verified' | 'pending' | 'rejected' | 'not-started';
     totalTrades: number;
     successRate: number;
     joinDate: string;
     totalEarnings: number;
   };
+  onUserUpdate: (updatedUser: any) => void;
 }
 
-const ProfileSection = ({ user }: ProfileSectionProps) => {
+const ProfileSection = ({ user, onUserUpdate }: ProfileSectionProps) => {
   const [activeTab, setActiveTab] = useState("overview");
+
+  const handleKYCStatusUpdate = (newStatus: 'verified' | 'pending' | 'rejected') => {
+    const updatedUser = { ...user, kycStatus: newStatus };
+    onUserUpdate(updatedUser);
+  };
 
   const mockTrades = [
     {
@@ -107,18 +113,24 @@ const ProfileSection = ({ user }: ProfileSectionProps) => {
                 <div className="flex-1 text-center md:text-left">
                   <div className="flex flex-col md:flex-row md:items-center md:space-x-3 mb-2">
                     <h2 className="text-2xl font-bold text-gray-800">{user.name}</h2>
-                    <Badge 
-                      className={`${
-                        user.kycStatus === 'verified' 
-                          ? 'bg-green-100 text-green-800 border-green-200' 
-                          : user.kycStatus === 'pending'
-                          ? 'bg-yellow-100 text-yellow-800 border-yellow-200'
-                          : 'bg-red-100 text-red-800 border-red-200'
-                      }`}
-                    >
-                      <Shield className="h-3 w-3 mr-1" />
-                      KYC {user.kycStatus}
-                    </Badge>
+                    <div className="flex gap-2 justify-center md:justify-start mt-2 md:mt-0">
+                      <Badge 
+                        className={`${
+                          user.kycStatus === 'verified' 
+                            ? 'bg-green-100 text-green-800 border-green-200' 
+                            : user.kycStatus === 'pending'
+                            ? 'bg-yellow-100 text-yellow-800 border-yellow-200'
+                            : 'bg-red-100 text-red-800 border-red-200'
+                        }`}
+                      >
+                        <Shield className="h-3 w-3 mr-1" />
+                        KYC {user.kycStatus === 'not-started' ? 'Not Started' : user.kycStatus}
+                      </Badge>
+                      <KYCModal 
+                        currentStatus={user.kycStatus}
+                        onStatusUpdate={handleKYCStatusUpdate}
+                      />
+                    </div>
                   </div>
                   
                   <div className="space-y-1 text-sm text-gray-600">
