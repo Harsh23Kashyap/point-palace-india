@@ -17,6 +17,8 @@ import HacksSection from "@/components/HacksSection";
 import BiddingSection from "@/components/BiddingSection";
 import AlertsSection from "@/components/AlertsSection";
 import MarketplaceBrowser from "@/components/MarketplaceBrowser";
+import SignInModal from "@/components/SignInModal";
+import ProfileSection from "@/components/ProfileSection";
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState("home");
@@ -31,6 +33,8 @@ const Index = () => {
     type: "all"
   });
   const [showSearchFilters, setShowSearchFilters] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [showSignInModal, setShowSignInModal] = useState(false);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,6 +67,16 @@ const Index = () => {
     setActiveTab("marketplace");
   };
 
+  const handleSignIn = (userData: any) => {
+    setUser(userData);
+    localStorage.setItem('rewardBazaarUser', JSON.stringify(userData));
+  };
+
+  const handleSignOut = () => {
+    setUser(null);
+    localStorage.removeItem('rewardBazaarUser');
+  };
+
   useEffect(() => {
     const tabContent = document.querySelector('[data-state="active"]') as HTMLElement;
     if (tabContent) {
@@ -75,6 +89,13 @@ const Index = () => {
       }, 50);
     }
   }, [activeTab]);
+
+  useEffect(() => {
+    const savedUser = localStorage.getItem('rewardBazaarUser');
+    if (savedUser) {
+      setUser(JSON.parse(savedUser));
+    }
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
@@ -189,13 +210,32 @@ const Index = () => {
                 <Bell className="h-4 w-4" />
                 <span className="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full animate-pulse"></span>
               </Button>
-              <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs border border-green-200">
-                <Shield className="h-3 w-3 mr-1" />
-                KYC Verified
-              </Badge>
-              <Button size="sm" className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-200 transform hover:scale-105 text-white">
-                Sign In
-              </Button>
+              
+              {user ? (
+                <>
+                  <Badge variant="secondary" className="bg-green-100 text-green-800 text-xs border border-green-200">
+                    <Shield className="h-3 w-3 mr-1" />
+                    KYC {user.kycStatus === 'verified' ? 'Verified' : 'Pending'}
+                  </Badge>
+                  <ProfileSection user={user} />
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleSignOut}
+                    className="text-gray-700 hover:text-gray-900"
+                  >
+                    Sign Out
+                  </Button>
+                </>
+              ) : (
+                <Button 
+                  size="sm" 
+                  className="bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700 transition-all duration-200 transform hover:scale-105 text-white"
+                  onClick={() => setShowSignInModal(true)}
+                >
+                  Sign In
+                </Button>
+              )}
             </div>
           </div>
           
@@ -484,6 +524,13 @@ const Index = () => {
           </div>
         </div>
       </footer>
+
+      {/* Sign In Modal */}
+      <SignInModal 
+        isOpen={showSignInModal}
+        onClose={() => setShowSignInModal(false)}
+        onSignIn={handleSignIn}
+      />
     </div>
   );
 };
