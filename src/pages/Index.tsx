@@ -42,7 +42,6 @@ const Index = () => {
 
   const handleStartBidding = () => {
     setShowBidding(true);
-    // Smooth scroll to bidding section
     setTimeout(() => {
       document.getElementById('bidding-section')?.scrollIntoView({ 
         behavior: 'smooth' 
@@ -64,7 +63,6 @@ const Index = () => {
     setActiveTab("marketplace");
   };
 
-  // Smooth transition effect with proper type casting
   useEffect(() => {
     const tabContent = document.querySelector('[data-state="active"]') as HTMLElement;
     if (tabContent) {
@@ -121,7 +119,7 @@ const Index = () => {
               {showSearchFilters && (
                 <div className="absolute top-full left-0 right-0 mt-2 bg-white rounded-lg shadow-lg border p-4 z-50 animate-fade-in">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="font-medium">Filters</h3>
+                    <h3 className="font-medium text-gray-800">Filters</h3>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -218,34 +216,34 @@ const Index = () => {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-7 mb-6 bg-white shadow-sm h-auto p-1 rounded-xl">
-            <TabsTrigger value="home" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
+          <TabsList className="grid w-full grid-cols-7 mb-8">
+            <TabsTrigger value="home" className="flex flex-col items-center gap-1 py-3">
               <TrendingUp className="h-4 w-4" />
-              <span className="text-xs">Home</span>
+              <span className="text-xs font-medium">Home</span>
             </TabsTrigger>
-            <TabsTrigger value="credit-cards" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
+            <TabsTrigger value="credit-cards" className="flex flex-col items-center gap-1 py-3">
               <CreditCard className="h-4 w-4" />
-              <span className="text-xs">Cards</span>
+              <span className="text-xs font-medium">Cards</span>
             </TabsTrigger>
-            <TabsTrigger value="travel" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
+            <TabsTrigger value="travel" className="flex flex-col items-center gap-1 py-3">
               <Plane className="h-4 w-4" />
-              <span className="text-xs">Travel</span>
+              <span className="text-xs font-medium">Travel</span>
             </TabsTrigger>
-            <TabsTrigger value="subscriptions" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
+            <TabsTrigger value="subscriptions" className="flex flex-col items-center gap-1 py-3">
               <Play className="h-4 w-4" />
-              <span className="text-xs">Subs</span>
+              <span className="text-xs font-medium">Subs</span>
             </TabsTrigger>
-            <TabsTrigger value="vouchers" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
+            <TabsTrigger value="vouchers" className="flex flex-col items-center gap-1 py-3">
               <Gift className="h-4 w-4" />
-              <span className="text-xs">Vouchers</span>
+              <span className="text-xs font-medium">Vouchers</span>
             </TabsTrigger>
-            <TabsTrigger value="forum" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
+            <TabsTrigger value="forum" className="flex flex-col items-center gap-1 py-3">
               <MessageSquare className="h-4 w-4" />
-              <span className="text-xs">Forum</span>
+              <span className="text-xs font-medium">Forum</span>
             </TabsTrigger>
-            <TabsTrigger value="hacks" className="flex flex-col items-center gap-1 py-2 rounded-lg transition-all duration-200 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-50 data-[state=active]:to-green-50 data-[state=active]:text-blue-600">
+            <TabsTrigger value="hacks" className="flex flex-col items-center gap-1 py-3">
               <Lightbulb className="h-4 w-4" />
-              <span className="text-xs">Hacks</span>
+              <span className="text-xs font-medium">Hacks</span>
             </TabsTrigger>
           </TabsList>
 
