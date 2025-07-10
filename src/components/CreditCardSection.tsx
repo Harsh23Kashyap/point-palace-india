@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -70,8 +71,20 @@ const creditCardData = [
     value: 14000,
     salePrice: 12000,
     ratePerPoint: 0.30,
-    seller: "Rohit S.",
-    rating: 4.7,
+    seller: {
+      name: "Rohit S.",
+      rating: 4.7,
+      totalTransactions: 65,
+      successRate: 94.8,
+      joinDate: '2023-02-10',
+      kycStatus: 'verified' as const,
+      memberTier: 'bronze' as const,
+      responseTime: '< 3 hrs',
+      lastActive: '4 hours ago',
+      totalEarnings: 45000,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Rohit',
+      verificationBadges: ['Phone Verified', 'Email Verified']
+    },
     timeLeft: "1 day",
     category: "premium",
     featured: false,
@@ -84,8 +97,20 @@ const creditCardData = [
     value: 21000,
     salePrice: 18000,
     ratePerPoint: 0.30,
-    seller: "Anita R.",
-    rating: 4.9,
+    seller: {
+      name: "Anita R.",
+      rating: 4.9,
+      totalTransactions: 156,
+      successRate: 97.2,
+      joinDate: '2022-11-05',
+      kycStatus: 'verified' as const,
+      memberTier: 'platinum' as const,
+      responseTime: '< 1 hr',
+      lastActive: '1 hour ago',
+      totalEarnings: 95000,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Anita',
+      verificationBadges: ['Phone Verified', 'Email Verified', 'Bank Verified', 'Address Verified']
+    },
     timeLeft: "3 hours",
     category: "premium",
     featured: false,
@@ -98,8 +123,20 @@ const creditCardData = [
     value: 32000,
     salePrice: 28000,
     ratePerPoint: 0.35,
-    seller: "Vivek T.",
-    rating: 4.6,
+    seller: {
+      name: "Vivek T.",
+      rating: 4.6,
+      totalTransactions: 78,
+      successRate: 93.5,
+      joinDate: '2023-04-15',
+      kycStatus: 'verified' as const,
+      memberTier: 'silver' as const,
+      responseTime: '< 2 hrs',
+      lastActive: '3 hours ago',
+      totalEarnings: 58000,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Vivek',
+      verificationBadges: ['Phone Verified', 'Email Verified']
+    },
     timeLeft: "6 hours",
     category: "super-premium",
     featured: false,
@@ -112,8 +149,20 @@ const creditCardData = [
     value: 19250,
     salePrice: 16500,
     ratePerPoint: 0.30,
-    seller: "Smita L.",
-    rating: 4.8,
+    seller: {
+      name: "Smita L.",
+      rating: 4.8,
+      totalTransactions: 92,
+      successRate: 96.7,
+      joinDate: '2023-01-20',
+      kycStatus: 'verified' as const,
+      memberTier: 'gold' as const,
+      responseTime: '< 2 hrs',
+      lastActive: '2 hours ago',
+      totalEarnings: 67000,
+      avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=Smita',
+      verificationBadges: ['Phone Verified', 'Email Verified', 'Bank Verified']
+    },
     timeLeft: "4 hours",
     category: "premium",
     featured: false,
@@ -236,7 +285,7 @@ const CreditCardSection = () => {
 
       {/* Enhanced Credit Card Listings */}
       <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {creditCardData.map((item) => (
+        {filteredData.map((item) => (
           <Card key={item.id} className={`hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br ${
             item.featured ? 'from-blue-50 to-white ring-2 ring-blue-200' : 'from-white to-gray-50/50'
           }`}>
@@ -284,16 +333,9 @@ const CreditCardSection = () => {
                   </Badge>
                 </div>
               </div>
-              
-              <div className="flex items-center justify-between text-sm">
-                <div className="flex items-center gap-1">
-                  <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
-                  <span className="font-medium">{item.rating}</span>
-                </div>
-                <p className="text-gray-600">
-                  by <span className="font-medium">{item.seller.name}</span>
-                </p>
-              </div>
+
+              {/* Seller Card */}
+              <SellerCard seller={item.seller} />
               
               <div className="flex gap-2">
                 <ChatModal 

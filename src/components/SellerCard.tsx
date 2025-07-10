@@ -48,18 +48,22 @@ const SellerCard = ({ seller, showDetailed = false }: SellerCardProps) => {
     return Math.min(score, 100);
   };
 
+  // Safe name extraction
+  const sellerName = seller?.name || 'Anonymous';
+  const nameInitial = sellerName.charAt(0).toUpperCase();
+
   if (!showDetailed) {
     return (
       <div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
         <Avatar className="h-10 w-10">
-          <AvatarImage src={seller.avatar} alt={seller.name} />
+          <AvatarImage src={seller.avatar} alt={sellerName} />
           <AvatarFallback className="bg-blue-100 text-blue-600">
-            {seller.name.charAt(0)}
+            {nameInitial}
           </AvatarFallback>
         </Avatar>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <p className="font-medium text-sm truncate">{seller.name}</p>
+            <p className="font-medium text-sm truncate">{sellerName}</p>
             {seller.kycStatus === 'verified' && (
               <CheckCircle className="h-4 w-4 text-green-600" />
             )}
@@ -85,15 +89,15 @@ const SellerCard = ({ seller, showDetailed = false }: SellerCardProps) => {
       <CardContent className="p-6">
         <div className="flex items-start gap-4">
           <Avatar className="h-16 w-16">
-            <AvatarImage src={seller.avatar} alt={seller.name} />
+            <AvatarImage src={seller.avatar} alt={sellerName} />
             <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-500 text-white text-xl">
-              {seller.name.charAt(0)}
+              {nameInitial}
             </AvatarFallback>
           </Avatar>
           
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-xl font-bold">{seller.name}</h3>
+              <h3 className="text-xl font-bold">{sellerName}</h3>
               {seller.kycStatus === 'verified' && (
                 <Badge className="bg-green-100 text-green-800">
                   <Shield className="h-3 w-3 mr-1" />

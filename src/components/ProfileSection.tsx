@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,10 @@ const ProfileSection = ({ user, onUserUpdate }: ProfileSectionProps) => {
     onUserUpdate(updatedUser);
   };
 
+  // Safe name handling
+  const userName = user?.name || 'User';
+  const userInitials = userName.split(' ').map(n => n?.[0] || '').join('').toUpperCase() || 'U';
+
   const mockTrades = [
     {
       id: 1,
@@ -84,12 +89,12 @@ const ProfileSection = ({ user, onUserUpdate }: ProfileSectionProps) => {
       <DialogTrigger asChild>
         <Button variant="ghost" className="flex items-center space-x-2 hover:bg-gray-100 text-gray-700">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user.avatar} alt={user.name} />
+            <AvatarImage src={user.avatar} alt={userName} />
             <AvatarFallback className="bg-blue-100 text-blue-600">
-              {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+              {userInitials}
             </AvatarFallback>
           </Avatar>
-          <span className="hidden md:block font-medium">{user.name}</span>
+          <span className="hidden md:block font-medium">{userName}</span>
         </Button>
       </DialogTrigger>
       
@@ -104,15 +109,15 @@ const ProfileSection = ({ user, onUserUpdate }: ProfileSectionProps) => {
             <CardContent className="pt-6">
               <div className="flex flex-col md:flex-row items-center md:items-start space-y-4 md:space-y-0 md:space-x-6">
                 <Avatar className="h-24 w-24">
-                  <AvatarImage src={user.avatar} alt={user.name} />
+                  <AvatarImage src={user.avatar} alt={userName} />
                   <AvatarFallback className="bg-blue-500 text-white text-2xl">
-                    {user.name.split(' ').map(n => n[0]).join('').toUpperCase()}
+                    {userInitials}
                   </AvatarFallback>
                 </Avatar>
                 
                 <div className="flex-1 text-center md:text-left">
                   <div className="flex flex-col md:flex-row md:items-center md:space-x-3 mb-2">
-                    <h2 className="text-2xl font-bold text-gray-800">{user.name}</h2>
+                    <h2 className="text-2xl font-bold text-gray-800">{userName}</h2>
                     <div className="flex gap-2 justify-center md:justify-start mt-2 md:mt-0">
                       <Badge 
                         className={`${
