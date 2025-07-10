@@ -4,81 +4,99 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Lightbulb, TrendingUp, Clock, Star, ThumbsUp, Share2, Bookmark, Plus, CreditCard, Plane, Building, Gift } from "lucide-react";
-
-const hacks = [
-  {
-    id: "1",
-    title: "Get 5X rewards on HDFC Infinia for utility payments",
-    content: "Use HDFC Bill Pay portal instead of direct payment to get 5X reward points on utility bills. Works for electricity, gas, and mobile recharges.",
-    author: "CreditCardNinja",
-    category: "credit-cards",
-    likes: 234,
-    shares: 45,
-    timeAgo: "2h ago",
-    verified: true,
-    tags: ["HDFC", "Infinia", "Utility", "5X Points", "Bill Pay"]
-  },
-  {
-    id: "2",
-    title: "Vistara Club Miles Transfer Hack - 40% Bonus",
-    content: "Transfer Axis EDGE Miles to Vistara during their quarterly bonus campaigns. You can get up to 40% bonus miles. Next campaign expected in March 2024.",
-    author: "MilesGuru",
-    category: "airlines",
-    likes: 189,
-    shares: 67,
-    timeAgo: "5h ago",
-    verified: true,
-    tags: ["Vistara", "Axis", "Miles Transfer", "Bonus", "Airlines"]
-  },
-  {
-    id: "3",
-    title: "Marriott Bonvoy Free Night Awards Strategy",
-    content: "Book Marriott hotels using points + cash option during peak season. Often 40% cheaper than cash rates. Combine with credit card free night certificates.",
-    author: "HotelHacker",
-    category: "hotels",
-    likes: 156,
-    shares: 89,
-    timeAgo: "1d ago",
-    verified: true,
-    tags: ["Marriott", "Free Night", "Points Cash", "Hotels"]
-  },
-  {
-    id: "4",
-    title: "Amazon Prime Day Credit Card Strategy",
-    content: "Use specific credit cards during Prime Day for maximum benefits: SBI Prime for 10% CB + HDFC Millennia for 5% CB on Amazon Pay. Timing is everything!",
-    author: "DealsExpert",
-    category: "vouchers",
-    likes: 312,
-    shares: 123,
-    timeAgo: "2d ago",
-    verified: true,
-    tags: ["Amazon", "Prime Day", "Credit Card", "Cashback", "Vouchers"]
-  }
-];
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Lightbulb, TrendingUp, Clock, Star, ThumbsUp, Share2, Bookmark, Plus, CreditCard, Plane, Building, Gift, Loader2, AlertCircle, Search } from "lucide-react";
+import { useHacks, useToggleHackLike, useToggleHackBookmark, useShareHack, useSearchHacks, useTrendingTags } from "@/hooks/useSubscriptions";
+import type { Hack } from "@/demo/hacks";
 
 const HacksSection = () => {
   const [likedHacks, setLikedHacks] = useState<string[]>([]);
   const [bookmarkedHacks, setBookmarkedHacks] = useState<string[]>([]);
-  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'credit-cards' | 'airlines' | 'hotels' | 'vouchers' | 'general'>("all");
+  const [sortBy, setSortBy] = useState("default");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showSearch, setShowSearch] = useState(false);
 
-  const filteredHacks = hacks.filter(hack => categoryFilter === "all" || hack.category === categoryFilter);
+  // API hooks
+  const { hacks, loading, error, refetch } = useHacks({
+    category: categoryFilter,
+    sortBy: sortBy !== "default" ? sortBy : undefined
+  });
+  const { toggleLike: apiToggleLike, loading: liking } = useToggleHackLike();
+  const { toggleBookmark: apiToggleBookmark, loading: bookmarking } = useToggleHackBookmark();
+  const { shareHack, loading: sharing } = useShareHack();
+  const { searchResults, searchHacks, loading: searching } = useSearchHacks();
+  const { trendingTags, loading: loadingTags } = useTrendingTags();
 
-  const toggleLike = (hackId: string) => {
+  const displayedHacks = showSearch ? searchResults : hacks;
+
+  const handleLike = async (hackId: string) => {
+    await apiToggleLike(hackId);
     setLikedHacks(prev => 
       prev.includes(hackId) 
         ? prev.filter(id => id !== hackId)
         : [...prev, hackId]
     );
+    refetch(); // Refresh to show updated likes
   };
 
-  const toggleBookmark = (hackId: string) => {
+  const handleBookmark = (hackId: string) => {
+    apiToggleBookmark(hackId);
     setBookmarkedHacks(prev => 
       prev.includes(hackId) 
         ? prev.filter(id => id !== hackId)
         : [...prev, hackId]
     );
   };
+
+  const handleShare = async (hackId: string) => {
+    await shareHack(hackId);
+    refetch(); // Refresh to show updated shares
+  };
+
+  const handleSearch = () => {
+    if (searchQuery.trim()) {
+      searchHacks(searchQuery);
+      setShowSearch(true);
+    } else {
+      setShowSearch(false);
+    }
+  };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-center p-8">
+          <Loader2 className="h-8 w-8 animate-spin text-yellow-500" />
+          <span className="ml-2 text-lg">Loading hacks...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Alert className="border-red-200 bg-red-50">
+          <AlertCircle className="h-4 w-4 text-red-500" />
+          <AlertDescription className="text-red-700">
+            {error}
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="ml-2" 
+              onClick={refetch}
+            >
+              Try Again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -103,27 +121,81 @@ const HacksSection = () => {
         </Button>
       </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-4 items-center">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium">Category:</span>
-          <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-40">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Categories</SelectItem>
-              <SelectItem value="credit-cards">Credit Cards</SelectItem>
-              <SelectItem value="airlines">Airlines</SelectItem>
-              <SelectItem value="hotels">Hotels</SelectItem>
-              <SelectItem value="vouchers">Vouchers</SelectItem>
-            </SelectContent>
-          </Select>
+      {/* Search and Filters */}
+      <div className="space-y-4">
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex-1 flex gap-2">
+            <Input
+              placeholder="Search hacks..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyPress={(e) => e.key === 'Enter' && handleSearch()}
+            />
+            <Button 
+              onClick={handleSearch} 
+              disabled={searching}
+              variant="outline"
+            >
+              {searching ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
+            </Button>
+            {showSearch && (
+              <Button 
+                onClick={() => {
+                  setShowSearch(false);
+                  setSearchQuery("");
+                }}
+                variant="outline"
+              >
+                Clear
+              </Button>
+            )}
+          </div>
+          
+          <div className="flex gap-2">
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-32">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="default">Default</SelectItem>
+                <SelectItem value="recent">Recent</SelectItem>
+                <SelectItem value="popular">Popular</SelectItem>
+                <SelectItem value="verified">Verified</SelectItem>
+                <SelectItem value="bookmarks">Most Saved</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        
+        <div className="flex flex-wrap gap-4 items-center">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-medium">Category:</span>
+            <Select value={categoryFilter} onValueChange={(value) => setCategoryFilter(value as typeof categoryFilter)}>
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Categories</SelectItem>
+                <SelectItem value="credit-cards">Credit Cards</SelectItem>
+                <SelectItem value="airlines">Airlines</SelectItem>
+                <SelectItem value="hotels">Hotels</SelectItem>
+                <SelectItem value="vouchers">Vouchers</SelectItem>
+                <SelectItem value="general">General</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
 
       <div className="grid gap-4">
-        {filteredHacks.map((hack) => (
+        {displayedHacks.length === 0 ? (
+          <div className="text-center py-8">
+            <p className="text-gray-500">
+              {showSearch ? "No hacks found matching your search." : "No hacks available."}
+            </p>
+          </div>
+        ) : (
+          displayedHacks.map((hack) => (
           <Card key={hack.id} className="bg-white/95 border-0 shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-[1.02]">
             <CardHeader className="pb-3">
               <div className="flex items-start justify-between">
@@ -160,10 +232,15 @@ const HacksSection = () => {
                 <Button
                   variant="ghost"
                   size="sm"
-                  onClick={() => toggleBookmark(hack.id)}
+                  onClick={() => handleBookmark(hack.id)}
+                  disabled={bookmarking}
                   className={`${bookmarkedHacks.includes(hack.id) ? "text-blue-600" : "text-gray-400"} hover:scale-110 transition-all duration-200`}
                 >
-                  <Bookmark className={`h-4 w-4 ${bookmarkedHacks.includes(hack.id) ? "fill-current" : ""}`} />
+                  {bookmarking ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Bookmark className={`h-4 w-4 ${bookmarkedHacks.includes(hack.id) ? "fill-current" : ""}`} />
+                  )}
                 </Button>
               </div>
             </CardHeader>
@@ -186,15 +263,30 @@ const HacksSection = () => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => toggleLike(hack.id)}
+                    onClick={() => handleLike(hack.id)}
+                    disabled={liking}
                     className={`${likedHacks.includes(hack.id) ? "text-red-500" : "text-gray-600"} hover:text-red-500 hover:scale-110 transition-all duration-200`}
                   >
-                    <ThumbsUp className={`h-4 w-4 mr-1 ${likedHacks.includes(hack.id) ? "fill-current" : ""}`} />
+                    {liking ? (
+                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                    ) : (
+                      <ThumbsUp className={`h-4 w-4 mr-1 ${likedHacks.includes(hack.id) ? "fill-current" : ""}`} />
+                    )}
                     {hack.likes + (likedHacks.includes(hack.id) ? 1 : 0)}
                   </Button>
                   
-                  <Button variant="ghost" size="sm" className="text-gray-600 hover:text-blue-500 hover:scale-110 transition-all duration-200">
-                    <Share2 className="h-4 w-4 mr-1" />
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => handleShare(hack.id)}
+                    disabled={sharing}
+                    className="text-gray-600 hover:text-blue-500 hover:scale-110 transition-all duration-200"
+                  >
+                    {sharing ? (
+                      <Loader2 className="h-4 w-4 mr-1 animate-spin" />
+                    ) : (
+                      <Share2 className="h-4 w-4 mr-1" />
+                    )}
                     {hack.shares}
                   </Button>
                 </div>
@@ -205,7 +297,8 @@ const HacksSection = () => {
               </div>
             </CardContent>
           </Card>
-        ))}
+          ))
+        )}
       </div>
 
       {/* Trending Tags */}
@@ -217,13 +310,27 @@ const HacksSection = () => {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="flex flex-wrap gap-2">
-            {["5X Points", "Cashback", "Miles Transfer", "Prime Day", "Netflix Hack", "Flight Deals", "Credit Card Tricks", "Hotel Upgrades"].map((tag) => (
-              <Badge key={tag} className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer transform hover:scale-105 transition-all duration-200">
-                #{tag}
-              </Badge>
-            ))}
-          </div>
+          {loadingTags ? (
+            <div className="flex items-center justify-center p-4">
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              <span>Loading trending tags...</span>
+            </div>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {trendingTags.map((tag) => (
+                <Badge 
+                  key={tag} 
+                  className="bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer transform hover:scale-105 transition-all duration-200"
+                  onClick={() => {
+                    setSearchQuery(tag);
+                    handleSearch();
+                  }}
+                >
+                  #{tag}
+                </Badge>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>

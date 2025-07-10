@@ -3,107 +3,29 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Play, Tv, Music, Star, Clock, Zap, TrendingDown } from "lucide-react";
+import { Play, Tv, Music, Star, Clock, Zap, TrendingDown, Loader2, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import PostVoucherModal from "./PostVoucherModal";
 import SwipeableVoucherCard from "./SwipeableVoucherCard";
-
-const subscriptionData = [
-  {
-    id: 1,
-    service: "Netflix Premium",
-    plan: "1 Month",
-    originalPrice: 649,
-    salePrice: 599,
-    discount: 7.7,
-    seller: "Arun K.",
-    rating: 4.9,
-    timeLeft: "2 hours",
-    category: "streaming",
-    featured: true,
-    icon: "🍿",
-  },
-  {
-    id: 2,
-    service: "Amazon Prime",
-    plan: "1 Year",
-    originalPrice: 1499,
-    salePrice: 1299,
-    discount: 13.3,
-    seller: "Pooja M.",
-    rating: 4.8,
-    timeLeft: "5 hours",
-    category: "streaming",
-    featured: false,
-    icon: "📦",
-  },
-  {
-    id: 3,
-    service: "Spotify Premium",
-    plan: "1 Month",
-    originalPrice: 119,
-    salePrice: 99,
-    discount: 16.8,
-    seller: "Vikram S.",
-    rating: 4.7,
-    timeLeft: "1 day",
-    category: "music",
-    featured: false,
-    icon: "🎵",
-  },
-  {
-    id: 4,
-    service: "Disney+ Hotstar",
-    plan: "1 Year VIP",
-    originalPrice: 899,
-    salePrice: 749,
-    discount: 16.7,
-    seller: "Riya P.",
-    rating: 4.6,
-    timeLeft: "3 hours",
-    category: "streaming",
-    featured: false,
-    icon: "🏏",
-  },
-  {
-    id: 5,
-    service: "YouTube Premium",
-    plan: "1 Month",
-    originalPrice: 129,
-    salePrice: 109,
-    discount: 15.5,
-    seller: "Sanjay T.",
-    rating: 4.8,
-    timeLeft: "6 hours",
-    category: "streaming",
-    featured: false,
-    icon: "📺",
-  },
-  {
-    id: 6,
-    service: "JioCinema Premium",
-    plan: "1 Month",
-    originalPrice: 99,
-    salePrice: 79,
-    discount: 20.2,
-    seller: "Nisha R.",
-    rating: 4.5,
-    timeLeft: "4 hours",
-    category: "streaming",
-    featured: false,
-    icon: "🎬",
-  },
-];
+import { useSubscriptions } from "@/hooks/useSubscriptions";
+import type { Subscription } from "@/demo/subscriptions";
 
 const SubscriptionSection = () => {
   const [filterCategory, setFilterCategory] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
-  const [userSubscriptions, setUserSubscriptions] = useState<any[]>([]);
+  const [userSubscriptions, setUserSubscriptions] = useState<Subscription[]>([]);
 
-  const handlePostSubscription = (newSubscription: any) => {
+  // Fetch subscriptions using the API
+  const { subscriptions, loading, error, refetch } = useSubscriptions({
+    category: filterCategory,
+    sortBy: sortBy
+  });
+
+  const handlePostSubscription = (newSubscription: Subscription) => {
     setUserSubscriptions(prev => [newSubscription, ...prev]);
   };
 
-  const handleEditSubscription = (subscription: any) => {
+  const handleEditSubscription = (subscription: Subscription) => {
     console.log("Edit subscription:", subscription);
   };
 
@@ -111,14 +33,39 @@ const SubscriptionSection = () => {
     setUserSubscriptions(prev => prev.filter(s => s.id !== id));
   };
 
-  const filteredData = subscriptionData
-    .filter(item => filterCategory === "all" || item.category === filterCategory)
-    .sort((a, b) => {
-      if (sortBy === "featured") return b.featured ? 1 : -1;
-      if (sortBy === "discount") return b.discount - a.discount;
-      if (sortBy === "price") return a.salePrice - b.salePrice;
-      return 0;
-    });
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-center p-8">
+          <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+          <span className="ml-2 text-lg">Loading subscriptions...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Alert className="border-red-200 bg-red-50">
+          <AlertCircle className="h-4 w-4 text-red-500" />
+          <AlertDescription className="text-red-700">
+            {error}
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="ml-2" 
+              onClick={refetch}
+            >
+              Try Again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -210,7 +157,7 @@ const SubscriptionSection = () => {
 
       {/* Subscription Listings */}
       <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {filteredData.map((item) => (
+        {subscriptions.map((item) => (
           <Card key={item.id} className={`hover:shadow-lg transition-all ${item.featured ? 'ring-2 ring-purple-500 bg-gradient-to-br from-purple-50 to-white' : ''}`}>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">

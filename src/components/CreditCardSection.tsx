@@ -3,109 +3,33 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { CreditCard, Star, Clock, TrendingUp, Plus } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { CreditCard, Star, Clock, TrendingUp, Plus, Loader2, AlertCircle } from "lucide-react";
 import PostVoucherModal from "./PostVoucherModal";
 import SwipeableVoucherCard from "./SwipeableVoucherCard";
 import ChatModal from "./ChatModal";
+import { useCreditCards } from "@/hooks/useSubscriptions";
 
-const creditCardData = [
-  {
-    id: 1,
-    bank: "HDFC Bank",
-    card: "Regalia Gold",
-    points: 50000,
-    value: 17500,
-    salePrice: 15000,
-    ratePerPoint: 0.30,
-    seller: "Arjun K.",
-    rating: 4.9,
-    timeLeft: "2 hours",
-    category: "premium",
-    featured: true,
-  },
-  {
-    id: 2,
-    bank: "Axis Bank",
-    card: "Magnus",
-    points: 75000,
-    value: 30000,
-    salePrice: 26000,
-    ratePerPoint: 0.35,
-    seller: "Priya M.",
-    rating: 4.8,
-    timeLeft: "5 hours",
-    category: "super-premium",
-    featured: false,
-  },
-  {
-    id: 3,
-    bank: "ICICI Bank",
-    card: "Sapphire",
-    points: 40000,
-    value: 14000,
-    salePrice: 12000,
-    ratePerPoint: 0.30,
-    seller: "Rohit S.",
-    rating: 4.7,
-    timeLeft: "1 day",
-    category: "premium",
-    featured: false,
-  },
-  {
-    id: 4,
-    bank: "SBI Bank",
-    card: "Elite",
-    points: 60000,
-    value: 21000,
-    salePrice: 18000,
-    ratePerPoint: 0.30,
-    seller: "Anita R.",
-    rating: 4.9,
-    timeLeft: "3 hours",
-    category: "premium",
-    featured: false,
-  },
-  {
-    id: 5,
-    bank: "Standard Chartered",
-    card: "Ultimate",
-    points: 80000,
-    value: 32000,
-    salePrice: 28000,
-    ratePerPoint: 0.35,
-    seller: "Vivek T.",
-    rating: 4.6,
-    timeLeft: "6 hours",
-    category: "super-premium",
-    featured: false,
-  },
-  {
-    id: 6,
-    bank: "Kotak Mahindra",
-    card: "Zenith",
-    points: 55000,
-    value: 19250,
-    salePrice: 16500,
-    ratePerPoint: 0.30,
-    seller: "Smita L.",
-    rating: 4.8,
-    timeLeft: "4 hours",
-    category: "premium",
-    featured: false,
-  },
-];
+import type { CreditCard as CreditCardType } from "@/demo/credit-cards";
 
 const CreditCardSection = () => {
-  const [filterBank, setFilterBank] = useState("all");
-  const [filterCategory, setFilterCategory] = useState("all");
+  const [filterBank, setFilterBank] = useState<string>("all");
+  const [filterCategory, setFilterCategory] = useState<'all' | 'premium' | 'super-premium' | 'basic'>("all");
   const [sortBy, setSortBy] = useState("featured");
-  const [userPoints, setUserPoints] = useState<any[]>([]);
+  const [userPoints, setUserPoints] = useState<CreditCardType[]>([]);
 
-  const handlePostPoints = (newPoints: any) => {
+  // Fetch credit cards using the API
+  const { creditCards, loading, error, refetch } = useCreditCards({
+    bank: filterBank !== "all" ? filterBank : undefined,
+    category: filterCategory,
+    sortBy: sortBy
+  });
+
+  const handlePostPoints = (newPoints: CreditCardType) => {
     setUserPoints(prev => [newPoints, ...prev]);
   };
 
-  const handleEditPoints = (points: any) => {
+  const handleEditPoints = (points: CreditCardType) => {
     console.log("Edit points:", points);
   };
 
@@ -113,14 +37,39 @@ const CreditCardSection = () => {
     setUserPoints(prev => prev.filter(p => p.id !== id));
   };
 
-  const filteredData = creditCardData
-    .filter(item => filterBank === "all" || item.bank === filterBank)
-    .filter(item => filterCategory === "all" || item.category === filterCategory)
-    .sort((a, b) => {
-      if (sortBy === "featured") return b.featured ? 1 : -1;
-      if (sortBy === "value") return b.value - a.value;
-      return 0;
-    });
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center justify-center p-8">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <span className="ml-2 text-lg">Loading credit cards...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <Alert className="border-red-200 bg-red-50">
+          <AlertCircle className="h-4 w-4 text-red-500" />
+          <AlertDescription className="text-red-700">
+            {error}
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="ml-2" 
+              onClick={refetch}
+            >
+              Try Again
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -166,7 +115,7 @@ const CreditCardSection = () => {
         
         <div className="flex items-center gap-2">
           <span className="text-sm font-medium">Category:</span>
-          <Select value={filterCategory} onValueChange={setFilterCategory}>
+          <Select value={filterCategory} onValueChange={(value) => setFilterCategory(value as 'all' | 'premium' | 'super-premium' | 'basic')}>
             <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
@@ -211,7 +160,7 @@ const CreditCardSection = () => {
 
       {/* Enhanced Credit Card Listings */}
       <div className="grid lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {creditCardData.map((item) => (
+        {creditCards.map((item) => (
           <Card key={item.id} className={`hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br ${
             item.featured ? 'from-blue-50 to-white ring-2 ring-blue-200' : 'from-white to-gray-50/50'
           }`}>
