@@ -216,34 +216,42 @@ const Index = () => {
 
       <main className="container mx-auto px-4 py-6">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-7 mb-8">
-            <TabsTrigger value="home" className="flex flex-col items-center gap-1 py-3">
-              <TrendingUp className="h-4 w-4" />
-              <span className="text-xs font-medium">Home</span>
+          <TabsList className="flex w-full overflow-x-auto scrollbar-hide mb-8 md:grid md:grid-cols-9 gap-1 p-2 bg-white shadow-md border border-gray-200">
+            <TabsTrigger value="home" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <TrendingUp className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Home</span>
             </TabsTrigger>
-            <TabsTrigger value="credit-cards" className="flex flex-col items-center gap-1 py-3">
-              <CreditCard className="h-4 w-4" />
-              <span className="text-xs font-medium">Cards</span>
+            <TabsTrigger value="credit-cards" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <CreditCard className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Cards</span>
             </TabsTrigger>
-            <TabsTrigger value="travel" className="flex flex-col items-center gap-1 py-3">
-              <Plane className="h-4 w-4" />
-              <span className="text-xs font-medium">Travel</span>
+            <TabsTrigger value="travel" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <Plane className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Travel</span>
             </TabsTrigger>
-            <TabsTrigger value="subscriptions" className="flex flex-col items-center gap-1 py-3">
-              <Play className="h-4 w-4" />
-              <span className="text-xs font-medium">Subs</span>
+            <TabsTrigger value="subscriptions" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <Play className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Subs</span>
             </TabsTrigger>
-            <TabsTrigger value="vouchers" className="flex flex-col items-center gap-1 py-3">
-              <Gift className="h-4 w-4" />
-              <span className="text-xs font-medium">Vouchers</span>
+            <TabsTrigger value="vouchers" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <Gift className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Vouchers</span>
             </TabsTrigger>
-            <TabsTrigger value="forum" className="flex flex-col items-center gap-1 py-3">
-              <MessageSquare className="h-4 w-4" />
-              <span className="text-xs font-medium">Forum</span>
+            <TabsTrigger value="marketplace" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <Users className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Market</span>
             </TabsTrigger>
-            <TabsTrigger value="hacks" className="flex flex-col items-center gap-1 py-3">
-              <Lightbulb className="h-4 w-4" />
-              <span className="text-xs font-medium">Hacks</span>
+            <TabsTrigger value="forum" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <MessageSquare className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Forum</span>
+            </TabsTrigger>
+            <TabsTrigger value="hacks" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <Lightbulb className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Hacks</span>
+            </TabsTrigger>
+            <TabsTrigger value="search" className="flex flex-col items-center gap-1 py-3 min-w-[70px] whitespace-nowrap text-black hover:text-black data-[state=active]:text-white">
+              <Search className="h-4 w-4 text-current" />
+              <span className="text-xs font-medium text-current">Search</span>
             </TabsTrigger>
           </TabsList>
 
