@@ -50,6 +50,20 @@ npm run dev
 - Click on "New codespace" to launch a new Codespace environment.
 - Edit files directly within the Codespace and commit and push your changes once you're done.
 
+## API Documentation
+
+This project includes comprehensive API documentation for various features:
+
+- [Credit Cards API](src/demo/credit-cards-api.md) - Credit card management and rewards tracking
+- [Discussions API](src/demo/discussions-api.md) - Community forum and discussion features
+- [Hacks API](src/demo/hacks-api.md) - Points and miles optimization tips and tricks
+- [Marketplace API](src/demo/marketplace-api.md) - Voucher marketplace functionality
+- [Points Calculator API](src/demo/points-calculator-api.md) - Points value calculation tools
+- [Subscriptions API](src/demo/subscriptions-api.md) - Subscription management features
+- [Travel API](src/demo/travel-api.md) - Travel booking and airline/hotel integrations
+- [Voucher API](src/demo/voucher-api.md) - Individual voucher operations
+- [Vouchers API](src/demo/vouchers-api.md) - Bulk voucher management
+
 ## What technologies are used for this project?
 
 This project is built with:
